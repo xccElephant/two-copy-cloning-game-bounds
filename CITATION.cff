@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use these exact algebraic/rational certificates, zero-float verifiers, or complementary-slackness audit scripts, please cite this work as below."
+type: software
+title: "Tight Zero-Float Rational Bounds and Emergent Bell Commutation for the Unrestricted Two-Copy Quantum Cloning Game"
+version: 1.0.0
+date-released: 2026-12-09
+license: MIT
+repository-code: "https://github.com/xccElephant/two-copy-cloning-game-bounds"
+authors:
+  - family-names: Xiang
+    given-names: Chucheng
+    email: xcc2020@mail.ustc.edu.cn
+    orcid: "https://orcid.org/0009-0000-3310-5528"
+keywords:
+  - quantum cloning game
+  - monogamy of entanglement
+  - non-commutative sum of squares
+  - NPA hierarchy
+  - Wedderburn reduction
+  - exact rational certificates
+  - semidefinite programming

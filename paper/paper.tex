@@ -1,0 +1,567 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[top=0.95in,bottom=0.95in,left=1in,right=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,multirow}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black,
+  pdftitle={Tight Zero-Float Rational Bounds and Emergent Bell Commutation for the Unrestricted Two-Copy Quantum Cloning Game},
+  pdfauthor={Chucheng Xiang}
+]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}{Remark}[section]
+
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Ualg}{\mathcal{U}}
+\newcommand{\Gop}{\mathcal{G}}
+\newcommand{\Hcal}{\mathcal{H}}
+\newcommand{\Wcal}{\mathcal{W}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\SW}{\mathrm{SW}}
+\newcommand{\QCG}{\mathrm{QCG}_2^{\times 2}}
+\newcommand{\ket}[1]{\lvert #1 \rangle}
+\newcommand{\bra}[1]{\langle #1 \rvert}
+\newcommand{\braket}[2]{\langle #1 \vert #2 \rangle}
+\newcommand{\ketbra}[1]{\lvert #1 \rangle\langle #1 \rvert}
+
+\title{\bfseries Tight Zero-Float Rational Bounds and Emergent Bell Commutation for the Unrestricted Two-Copy Quantum Cloning Game}
+
+\author{Chucheng Xiang\thanks{Email: \texttt{xcc2020@mail.ustc.edu.cn}. ORCID: \href{https://orcid.org/0009-0000-3310-5528}{\texttt{0009-0000-3310-5528}}. Companion repository, exact algebraic/rational certificates, zero-dependency pure-Python verifiers, and complementary-slackness audit scripts: \url{https://github.com/xccElephant/two-copy-cloning-game-bounds}.}}
+
+\date{December 9, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We consider the unrestricted two-player, two-copy quantum cloning game $\QCG$ introduced and analyzed by Naig and Fenner (\texttt{arXiv:2608.00930}), in which two non-communicating players holding arbitrary finite-dimensional private ancillas $E_A, E_B$ receive the same uniformly random challenge $x \in \{0,1\}^2$ and apply challenge-dependent local unitaries before a referee performs two Bell-state projections. Naig and Fenner established the open interval
+\[
+\frac{5+\sqrt{17}}{16} \approx 0.57019410 \;\le\; \omega^*(\QCG) \;\le\; \frac{11+\sqrt{65}}{32} \approx 0.59569555
+\qquad (\text{gap } 0.02550145).
+\]
+We explicitly note at the outset that the exact unrestricted value $\omega^*(\QCG)$ remains \emph{open}; however, we strictly sharpen \emph{both} endpoints using $100\%$ zero-float, zero-dependency exact algebraic and rational certificates, narrowing the open interval by a factor of $31.6\times$ (eliminating $96.83\%$ of the gap):
+\[
+\frac{z^*}{16} = 0.5748151562\ldots \;\le\; \omega^*(\QCG) \;\le\; \frac{719528587}{1250000000} = 0.5756228696
+\]
+(gap $0.00080771$), where $z^* \approx 9.1970424993$ is the largest real root of the irreducible monic cubic $z^3 - 14z^2 + 47z - 26 = 0$ (with our unshifted SDP reaching $0.57555773$, gap $0.00074257$, $34.3\times$ narrower).
+
+Our results rest on four pillars. First, we prove a strict ancilla-entanglement separation between ancilla-free strategies ($\omega_{d=1} \approx 0.571539$, already strictly exceeding Naig and Fenner's lower bound) and one-qubit-per-player ancillas ($d_A = d_B = 2$), constructing an explicit half-integer real orthogonal gate $U_{\mathrm{exact}}$ ($2 U_{\mathrm{exact}} \in \Z^{8\times 8}$) whose $256$-dimensional eigenstate $\ket{\psi} \in \Q(z^*)^{256}$ has only $16$ distinct small-integer quadratic amplitudes and achieves $z^*/16$; unconstrained optimization across $d_A, d_B \in \{2,3,4,5,6\}$ (real, complex, and asymmetric) hard-plateaus at $z^*/16$ to $<10^{-15}$. Second, we formulate a zero-loss $10$-qubit Matrix-Pauli Choi NPA hierarchy over the exact Pauli $*$-algebra $\Ualg$, exploiting its order-$4{,}608$ symmetry group $O_1 \times O_2 \times V_4 \times \{\mathrm{id}, \tau_{\mathrm{conj}}\}$ and $D_4 \times \Z_2$ $28$-block Wedderburn reduction to extract two exact rational non-commutative sum-of-squares (NC-SOS) certificates (\texttt{T2} at $\le 0.5761137369$ with zero residual words, and \texttt{T3\_P01\_SameCoord} at $\le 719528587/1250000000 = 0.5756228696$ via exact Gershgorin--Cholesky strict positive definiteness and exact Hermitian unitary-word SOS absorption), both verified with zero floating-point operations in pure Python standard library. Third, an independent adversarial audit confirms exact operator equivalence to Naig--Fenner Eq.~(3) ($< 10^{-15}$) and verifies exact complementary slackness $\sum_{b=1}^{28}\Tr(Z_b M_b^*) = \lambda_{\mathrm{cert}}^{(T2)} - z^*/16$ to machine epsilon ($1.7\times 10^{-16}$--$4.7\times 10^{-16}$). Fourth, we prove analytically that $U_{\mathrm{exact}}$ exhibits \emph{emergent Bell-projector commutation} $[E_1, E'_1] = [E_2, E'_2] = [F_1, F'_1] = [F_2, F'_2] = 0$, show that imposing this single relation collapses the \texttt{Matrix-Pauli T1} SDP to $z^*/16$ within solver tolerance ($+1.24\times 10^{-6}$), and diagnose the wild non-Type-I structure of the player algebra $M_4(\C) * M_2(\C) * M_2(\C)$ that governs the remaining $0.00074$ unrestricted gap.
+\end{abstract}
+
+\noindent\textbf{MSC 2020:} 81P45, 81P40, 90C22, 46L05.\\
+\noindent\textbf{Keywords:} quantum cloning game, monogamy of entanglement, non-commutative sum of squares, NPA hierarchy, Wedderburn reduction, exact rational certificates, semidefinite programming.
+
+\section{Introduction, Explicit Scope, and Main Results}
+\label{sec:intro}
+
+Quantum cloning games formalize the operational no-cloning limits of entanglement shared among a referee and two non-communicating players, Alice and Bob~\cite{Tomamichel2013,BroadbentLord2020,NaigFenner2026}. In the single-copy two-player Bell-test cloning game $\mathrm{QCG}_2$, the referee holds a single qubit $R$, Alice holds $A E_A$, Bob holds $B E_B$, a uniformly random bit $x \in \{0,1\}$ is broadcast to both players, and the referee projects $(R, Q_x)$ ($Q_0 = A$, $Q_1 = B$) onto the maximally entangled state $\ket{\Phi^+} = (\ket{00}+\ket{11})/\sqrt{2}$. Its exact quantum value is $\omega^*(\mathrm{QCG}_2) = 3/4$ (strictly below the BB84-style bound $\cos^2(\pi/8) \approx 0.85355$), attained without challenge-dependent responses.
+
+Naig and Fenner~\cite{NaigFenner2026} initiated the systematic study of the \emph{unrestricted two-copy parallel repetition} $\QCG$, where the referee holds two qubits $(R_1, R_2)$, Alice holds $(A_1, A_2, E_A)$ with $\dim E_A = d_A < \infty$, Bob holds $(B_1, B_2, E_B)$ with $\dim E_B = d_B < \infty$, and both players receive the same uniformly random challenge $x = (x_1, x_2) \in \{0,1\}^2$. Each player may apply an arbitrary challenge-dependent local unitary $U^x$ on $A_1 A_2 E_A$ (respectively $V^x$ on $B_1 B_2 E_B$) before the referee projects $(R_1, Q_{x_1,1})$ and $(R_2, Q_{x_2,2})$ onto $\ket{\Phi^+}$. While challenge-independent strategies achieve exactly $9/16 = 0.5625$ (\cite[Prop.~4.5]{NaigFenner2026}), Naig and Fenner proved that challenge-dependent strategies strictly break naive parallel repetition, placing the unrestricted supremum in the open interval (also listed on the QIQCOP Zoo~\cite{QIQCOP}):
+\begin{equation}
+\label{eq:nf-interval}
+\frac{5 + \sqrt{17}}{16} \approx 0.5701941016 \;\le\; \omega^*(\QCG) \;\le\; \frac{11 + \sqrt{65}}{32} \approx 0.5956955546,
+\end{equation}
+whose width is $0.0255014530$.
+
+\subsection{Explicit Scope and Main Theorems}
+
+To state the scientific status cleanly and without overstatement: \textbf{the exact unrestricted value $\omega^*(\QCG)$ remains open}, and we do \emph{not} prove zero gap between our lower and upper bounds. Instead, we strictly improve \emph{both} endpoints of~\eqref{eq:nf-interval} with $100\%$ zero-float, zero-dependency exact algebraic and rational certificates, reducing the open gap by a factor of $\mathbf{31.6\times}$ (from $0.02550145$ to $0.00080771$, eliminating $\mathbf{96.83\%}$ of the open interval), while uncovering the exact algebraic structure of the candidate optimizer and the operator-algebraic mechanism behind the remaining $0.00074$ numerical gap.
+
+\begin{theorem}[Exact $d=2$ Lower Bound and Ancilla Separation]
+\label{thm:lower}
+Let $z^* \approx 9.1970424993$ be the largest real root of the irreducible monic cubic
+\begin{equation}
+\label{eq:cubic}
+p(z) := z^3 - 14 z^2 + 47 z - 26 = 0.
+\end{equation}
+Then:
+\begin{enumerate}[label=(\roman*),leftmargin=2em,itemsep=2pt]
+  \item \textbf{Exact $d=2$ attainment:} With one ancilla qubit per player ($\dim E_A = \dim E_B = 2$), the explicit real orthogonal half-integer response gate $U_{\mathrm{exact}}$ defined in~\eqref{eq:U-exact} ($2 U_{\mathrm{exact}} \in \Z^{8\times 8}$) together with an explicit pure initial state $\ket{\psi} \in \Q(z^*)^{256}$ (supported on $106$ computational basis states with only $16$ distinct small-integer quadratic amplitudes in $\Z[z^*]$) achieves
+  \begin{equation}
+  \label{eq:lb-main}
+  \omega^*(\QCG) \;\ge\; \omega_{d=2}(\QCG) \;\ge\; \frac{z^*}{16} = 0.57481515620563046789\ldots,
+  \end{equation}
+  strictly exceeding Naig and Fenner's lower bound by $+0.00462105$.
+  \item \textbf{Strict non-optimality at $d=1$ and ancilla-entanglement separation:} Even without ancillas ($d_A = d_B = 1$), $\omega_{d=1}(\QCG) \ge 0.5715387515 > (5+\sqrt{17})/16$; conversely, independent Riemannian optimization and CPTP Choi see-saw SDPs saturate at $\omega_{d=1} \approx 0.57153875$, demonstrating a strict separation $\omega_{d=1} < \omega_{d=2} = z^*/16$ powered by ancilla entanglement.
+  \item \textbf{Higher-dimension stability:} Multi-start Riemannian and Cayley L-BFGS optimization across real, complex, and asymmetric ancillas $(d_A, d_B) \in \{(2,2), (3,3), (4,4), (4,2), (5,5), (6,6)\}$ (up to $\dim \Hcal = 2{,}304$) hard-plateaus at $z^*/16$ to within $<10^{-15}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Zero-Float Unconditional Rational NC-SOS Upper Bounds]
+\label{thm:upper}
+Over all finite- and infinite-dimensional commuting-operator quantum strategies (in particular over all unrestricted finite-dimensional tensor-product strategies), the game value satisfies both exact zero-float rational bounds:
+\begin{align}
+\omega^*(\QCG) &\;\le\; \frac{14402843421928886609}{25000000000000000000} \approx 0.5761137369
+&& (\text{\texttt{T2}, exact zero residual}), \label{eq:ub-t2} \\
+\omega^*(\QCG) &\;\le\; \frac{719528587}{1250000000} = 0.5756228696
+&& (\text{\texttt{T3\_P01\_SameCoord}}). \label{eq:ub-t3}
+\end{align}
+Bound~\eqref{eq:ub-t2} is certified by a $28$-block exact rational Gershgorin--Cholesky NC-SOS identity in the $10$-qubit Pauli $*$-algebra $\Ualg$ with zero residual words after exact sequential Reynolds averaging over the order-$4{,}608$ symmetry group $G = O_1 \times O_2 \times V_4 \times \{\mathrm{id}, \tau_{\mathrm{conj}}\}$. Bound~\eqref{eq:ub-t3} is certified by a $28$-block exact rational Gershgorin--Cholesky decomposition augmented by an exact Hermitian unitary-word SOS remainder identity ($R_{\ell_1} = 4.708 \times 10^{-5}$). Both certificates are independently verified in pure Python~3 standard-library exact rational arithmetic with zero floating-point operations.
+\end{theorem}
+
+Combining Theorems~\ref{thm:lower} and~\ref{thm:upper} gives the new zero-float certified bracket
+\begin{equation}
+\label{eq:main-bracket}
+\frac{z^*}{16} \approx 0.5748151562 \;\le\; \omega^*(\QCG) \;\le\; \frac{719528587}{1250000000} = 0.5756228696,
+\end{equation}
+with certified width $0.0008077134$ ($31.57\times$ narrower than~\eqref{eq:nf-interval}, cutting $96.83\%$ of the open gap). The unshifted \texttt{T3\_P01\_SameCoord} SDP achieves $0.575557729646$ (gap $0.00074257$, $34.34\times$ narrower).
+
+\begin{theorem}[Adversarial Audit and Exact Complementary Slackness]
+\label{thm:audit}
+\begin{enumerate}[label=(\roman*),leftmargin=2em,itemsep=2pt]
+  \item Across independent random complex unitary strategies, the $10$-qubit Pauli $*$-algebra game operator $\Gop$ matches Naig and Fenner's textbook Bell-projector definition $\frac{1}{4}\sum_x S_x^\dagger \Pi_x S_x$ to operator norm $< 10^{-15}$.
+  \item Evaluating the $O_1 \times O_2 \times V_4$-averaged moment matrices $M_b^*$ of our exact $d=2$ strategy across all $28$ Wedderburn blocks of the \texttt{T2} certificate~\eqref{eq:ub-t2} yields strict PSD feasibility ($\min_b \lambda_{\min}(M_b^*) > -10^{-13}$) and verifies the exact complementary-slackness identity
+  \[
+  \sum_{b=1}^{28} \Tr(Z_b M_b^*) \;=\; \lambda_{\mathrm{cert}}^{(T2)} - \frac{z^*}{16} \;=\; 0.001298580671525
+  \]
+  to machine epsilon ($1.7\times 10^{-16}$--$4.7\times 10^{-16}$ depending on floating-point summation order).
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Emergent Bell Commutation and Structural Collapse]
+\label{thm:bell-comm}
+Let $E_1 := \ketbra{\Phi^+}_{R_1 A_1}$, $E'_1 := (U^{01})^\dagger E_1 U^{01}$, $E_2 := \ketbra{\Phi^+}_{R_2 A_2}$, $E'_2 := (U^{10})^\dagger E_2 U^{10}$, and symmetrically $F_1, F'_1, F_2, F'_2$ for Bob.
+\begin{enumerate}[label=(\roman*),leftmargin=2em,itemsep=2pt]
+  \item \textbf{Exact analytic commutation:} The optimal $d=2$ gate $U_{\mathrm{exact}}$ satisfies $[E_1, E'_1] = [E_2, E'_2] = [F_1, F'_1] = [F_2, F'_2] = 0$ identically (verified both analytically and in pure rational arithmetic). Thus the class of \emph{Bell-commuting strategies} strictly generalizes both Naig--Fenner's challenge-independent class~\cite[Prop.~4.5]{NaigFenner2026} ($9/16$) and their challenge-dependent strategy~\cite[Thm.~4.1]{NaigFenner2026} ($(5+\sqrt{17})/16$) to arbitrary finite or infinite ancillas, whereas the optimal ancilla-free strategy ($d=1$) has $\|[E_1, E'_1]\|_F \approx 0.8185 \neq 0$.
+  \item \textbf{Facial optimality and SDP collapse:} Restricting \texttt{Matrix-Pauli L2} to the face $\ker(M_b^*) \subseteq \ker(M_b)$ recovers $0.574815156206$ ($-7.8\times 10^{-15}$), proving $M^*$ is an exposed optimum on its face. Imposing only the single Bell-commutation constraint $\langle \lvert [E_1, E'_1] \rvert^2 \rangle = 0$ collapses \texttt{Matrix-Pauli L2} from $0.577488$ to $0.5748287$ ($+1.35\times 10^{-5}$) and \texttt{Matrix-Pauli T1} from $0.576845$ to $0.5748164$ ($+1.24\times 10^{-6}$ at solver tolerance $10^{-6}$).
+  \item \textbf{Wild-algebra diagnosis:} For $U_{\mathrm{exact}}$, Alice's generated algebra $\langle a_1, a_2, a'_1, a'_2\rangle$ equals the full irreducible matrix algebra $M_8(\C)$ ($\dim_\C = 64/64$). Abstractly, the free-product player algebra $M_4(\C) * M_2(\C) * M_2(\C)$ is non-Type-I (wild), admitting irreducible representations of arbitrarily large dimension; in unconstrained NPA, non-commuting $(E_1, E'_1)$ ($\langle \lvert [E_1, E'_1] \rvert^2 \rangle = 0.0468$ at \texttt{L2}) is suppressed only slowly by degree-$3$ constraints, explaining the residual $0.00074$ gap.
+\end{enumerate}
+\end{theorem}
+
+\section{Exact Game Formulation and Zero-Loss Pauli \texorpdfstring{$*$}{*}-Algebra Reduction}
+\label{sec:formulation}
+
+\subsection{Unitary Strategy Model and Exact Gauge Fixing}
+
+By Stinespring dilation~\cite[Sec.~2]{NaigFenner2026}, any local CPTP channels applied by Alice and Bob may be purified into local unitaries on enlarged private registers $E_A, E_B$ of finite dimensions $d_A, d_B \ge 1$. Let $\Hcal_R = \C^2_{R_1} \otimes \C^2_{R_2}$, $\Hcal_A = \C^2_{A_1} \otimes \C^2_{A_2} \otimes \C^{d_A}_{E_A}$, and $\Hcal_B = \C^2_{B_1} \otimes \C^2_{B_2} \otimes \C^{d_B}_{E_B}$. For each challenge $x = (x_1, x_2) \in \{0,1\}^2$, let $S_x := I_R \otimes U^x \otimes V^x$ with $U^x \in U(4d_A)$ and $V^x \in U(4d_B)$, and let
+\[
+\Pi_x := \ketbra{\Phi^+}_{R_1 Q_{x_1,1}} \otimes \ketbra{\Phi^+}_{R_2 Q_{x_2,2}} \otimes I_{\text{rest}},
+\qquad Q_{0,j} = A_j,\quad Q_{1,j} = B_j.
+\]
+The winning probability for an initial state $\rho$ on $\Hcal_R \otimes \Hcal_A \otimes \Hcal_B$ is $\frac{1}{4}\sum_{x\in\{0,1\}^2}\Tr(\Pi_x S_x \rho S_x^\dagger)$, so optimizing over $\rho$ yields the operator-norm formulation
+\begin{equation}
+\label{eq:game-op-norm}
+\omega^*(\QCG) \;=\; \sup_{d_A, d_B \ge 1}\;\sup_{\{U^x, V^x\}} \left\| \frac{1}{4}\sum_{x\in\{0,1\}^2} S_x^\dagger \Pi_x S_x \right\|.
+\end{equation}
+
+Observe that $\Pi_{00}$ acts as the identity on $\Hcal_B$ and $\Pi_{11}$ acts as the identity on $\Hcal_A$; hence $V^{00}$ cancels identically in $S_{00}^\dagger \Pi_{00} S_{00}$ and $U^{11}$ cancels identically in $S_{11}^\dagger \Pi_{11} S_{11}$. Conjugating the entire game operator by $I_R \otimes U^{00} \otimes V^{11}$ (absorbing $U^{00} \otimes V^{11}$ into $\rho$) sets
+\[
+U^{00} = I_{\Hcal_A}, \qquad V^{11} = I_{\Hcal_B}
+\]
+with zero loss of generality. Only four unitaries remain: $U^{01}, U^{10}$ on $\Hcal_A$ and $V^{01}, V^{10}$ on $\Hcal_B$.
+
+\subsection{Zero-Loss \texorpdfstring{$10$}{10}-Qubit Pauli \texorpdfstring{$*$}{*}-Algebra Presentation \texorpdfstring{$\Ualg$}{U}}
+
+Every Bell-state projector admits the exact Pauli expansion
+\begin{equation}
+\label{eq:phi-pauli}
+\Phi(R, Q) \;:=\; \ketbra{\Phi^+}_{RQ} \;=\; \frac{1}{4}\big(I + X_R X_Q - Y_R Y_Q + Z_R Z_Q\big).
+\end{equation}
+Under the gauge $U^{00} = I_{\Hcal_A}$, $V^{11} = I_{\Hcal_B}$, pull back the single-qubit Pauli algebras appearing in $S_x^\dagger \Pi_x S_x$:
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+  \item \textbf{Referee qubits:} $R_1, R_2$ (commuting with each other and with all player qubits).
+  \item \textbf{Alice qubits on $\Hcal_A$:} $a_1 := A_1$, $a_2 := A_2$ (which commute with each other), together with $a'_1 := (U^{01})^\dagger A_1 U^{01}$ and $a'_2 := (U^{10})^\dagger A_2 U^{10}$.
+  \item \textbf{Bob qubits on $\Hcal_B$:} $b_1 := B_1$, $b_2 := B_2$ (which commute with each other), together with $b'_2 := (V^{01})^\dagger B_2 V^{01}$ and $b'_1 := (V^{10})^\dagger B_1 V^{10}$.
+\end{itemize}
+
+\begin{definition}[$10$-Qubit Pauli $*$-Algebra $\Ualg$]
+Let $\Ualg$ be the universal unital $*$-algebra generated by $30$ Hermitian involutions $\{X_q, Y_q, Z_q\}$ for $q \in \{R_1, R_2, a_1, a_2, a'_1, a'_2, b_1, b_2, b'_1, b'_2\}$ subject to:
+\begin{enumerate}[label=(\alph*),leftmargin=2em,itemsep=1pt]
+  \item On-site Pauli relations: $X_q^2 = Y_q^2 = Z_q^2 = \mathbf{1}$ and $X_q Y_q = i Z_q$ (cyclic) for every qubit $q$;
+  \item Commutation relations: $[R_j, \cdot] = 0$, $[\text{Alice}, \text{Bob}] = 0$, $[a_1, a_2] = 0$, and $[b_1, b_2] = 0$.
+\end{enumerate}
+Only $10$ unordered qubit pairs out of $\binom{10}{2} = 45$ are non-commuting: the $5$ pairs $\{a_1,a_2\} \times \{a'_1,a'_2\} \cup \{(a'_1, a'_2)\}$ on Alice and the $5$ analogous pairs on Bob. The game operator in $\Ualg$ is
+\begin{equation}
+\label{eq:G-pauli}
+\Gop \;:=\; \frac{1}{4}\Big(\Phi(R_1, a_1)\Phi(R_2, a_2) + \Phi(R_1, a'_1)\Phi(R_2, b'_2) + \Phi(R_1, b'_1)\Phi(R_2, a'_2) + \Phi(R_1, b_1)\Phi(R_2, b_2)\Big).
+\end{equation}
+\end{definition}
+
+\begin{proposition}[Zero-Loss Representation Equivalence and Confluent Normal Form]
+\label{prop:zero-loss}
+Every finite-dimensional strategy $(d_A, d_B, \{U^x, V^x\})$ defines a unital $*$-representation $\pi\colon \Ualg \to \mathcal{B}(\Hcal_R \otimes \Hcal_A \otimes \Hcal_B)$ with $\pi(\Gop) = \frac{1}{4}\sum_x S_x^\dagger \Pi_x S_x$. Conversely, every finite-dimensional $*$-representation of $\Ualg$ arises from a valid finite-dimensional strategy (since $M_2(\C)$ has a unique irreducible $*$-representation up to unitary equivalence). Consequently, any non-commutative sum-of-squares identity $\lambda \mathbf{1} - \Gop = \sum_k r_k^\dagger r_k$ in $\Ualg$ unconditionally certifies $\omega^*(\QCG) \le \lambda$ for all finite- and infinite-dimensional commuting-operator strategies.
+
+Moreover, ordering the $10$ qubits as $R_1 < R_2 < a_1 < a_2 < a'_1 < a'_2 < b_1 < b_2 < b'_1 < b'_2$ separates the three mutually commuting blocks $(\text{Referee}) < (\text{Alice}) < (\text{Bob})$, yielding a confluent rewriting system and canonical normal form for all words in $\Ualg$.
+\end{proposition}
+
+\subsection{Exact Calibration Against Known Baselines}
+
+Prior to optimization and SDP construction, we verified our independent implementation against all known exact values from~\cite{NaigFenner2026}:
+\begin{itemize}[leftmargin=2em,itemsep=1pt]
+  \item Single-copy value $\omega^*(\mathrm{QCG}_2) = 3/4 = 0.75$ (error $<10^{-15}$) and the single-copy Temperley--Lieb identity $\|\Gamma^A \Gamma^B \Gamma^A - \frac{1}{4}\Gamma^A\| = 1.57\times 10^{-16}$;
+  \item Challenge-independent two-copy value $9/16 = 0.5625$ (\cite[Prop.~4.5]{NaigFenner2026}, error $<10^{-15}$);
+  \item Naig--Fenner lower bound $(5+\sqrt{17})/16 = 0.5701941016\ldots$ (\cite[Thm.~4.1]{NaigFenner2026}), verified symbolically via $K w = (5+\sqrt{17})w$ with exact squared norm $\|w\|^2 = 1972 - 476\sqrt{17}$;
+  \item Naig--Fenner cap-matrix upper bound $\|N_2\|/4 = (11+\sqrt{65})/32 = 0.5956955546\ldots$ (\cite[Cor.~5.1]{NaigFenner2026}), with exact eigenvalues $\{(11-\sqrt{65})/8, 1/2, 3/4, (11+\sqrt{65})/8\}$;
+  \item Exact invariance of $\Gop$ under copy swap $S_2^{\mathrm{copy}}$, player swap $\Z_2^{\mathrm{AB}}$, continuous $(W_1 \otimes W_2)_R \otimes (\overline{W_1} \otimes \overline{W_2})_{A,B}$ covariance for $W_1, W_2 \in U(2)$, and complex conjugation / transpose.
+\end{itemize}
+
+\section{Exact \texorpdfstring{$d=2$}{d=2} Optimal Strategy and Ancilla Separation}
+\label{sec:lower}
+
+\subsection{Lower-Bound Discovery Across Ancilla Dimensions}
+
+To search for optimal finite-dimensional strategies, we exploit the $4\times$ smaller $16 d_A d_B \times 16 d_A d_B$ block Gram matrix $M$ of the four Bell-projection subspaces with exact Wirtinger Riemannian gradients and Cayley L-BFGS refinement, cross-checked against full $64 d_A d_B$-dimensional eigensolves and an independent general-CPTP Choi-matrix see-saw SDP. Table~\ref{tab:lower-bounds} summarizes the complete lower-bound progression.
+
+\begin{table}[htbp]
+\centering
+\caption{Lower-bound discovery and higher-ancilla stress tests across $(d_A, d_B)$ and scalar fields. Every $d \ge 2$ probe converges to $z^*/16 = 0.5748151562056305$ to within $<10^{-15}$.}
+\label{tab:lower-bounds}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lllccc@{}}
+\toprule
+Strategy / $(d_A, d_B)$ & Field / Model & $\dim \Hcal$ & Best $\omega$ & Gain vs.~\cite{NaigFenner2026} & Check \\
+\midrule
+Naig--Fenner~\cite{NaigFenner2026} $(1,1)$ & Explicit $G$ & 64 & $0.570194101601104$ & $0$ & Exact \\
+$(1,1)$ & Real unitary (25 starts) & 64 & $0.571538751496187$ & $+1.345\times 10^{-3}$ & $4.4\times 10^{-16}$ \\
+$(1,1)$ & General CPTP Choi SDP & 64 & $0.571538751465\phantom{000}$ & $+1.345\times 10^{-3}$ & Direct \\
+$\dim \Hcal_A = \dim \Hcal_B = 6$ & General CPTP Choi SDP & 144 & $0.572111580063\phantom{000}$ & $+1.917\times 10^{-3}$ & Direct \\
+$(2,1)$ & Complex unitary & 128 & $0.571784861385214$ & $+1.591\times 10^{-3}$ & Direct \\
+\textbf{$(2,2)$ ($U_{\mathrm{exact}}$)} & \textbf{Real half-integer} & \textbf{256} & \textbf{$0.574815156205630$} & \textbf{$+4.621\times 10^{-3}$} & \textbf{Exact ($z^*/16$)} \\
+$(2,2)$ & Complex unitary & 256 & $0.574815156205631$ & $+4.621\times 10^{-3}$ & $6.7\times 10^{-16}$ \\
+$(3,3)$ & Real & 576 & $0.574815156205630$ & $+4.621\times 10^{-3}$ & Schmidt rk $2$ \\
+$(3,3)$ & Complex (6 starts) & 576 & $0.574815156205631$ & $+4.621\times 10^{-3}$ & $+7.8\times 10^{-16}$ \\
+$(4,2)$ & Complex (6 starts) & 512 & $0.574815156205631$ & $+4.621\times 10^{-3}$ & $+1.0\times 10^{-15}$ \\
+$(4,4)$ & Real \& complex & 1{,}024 & $0.574815156205631$ & $+4.621\times 10^{-3}$ & Schmidt rk $2$ \\
+$(5,5)$ & Real (4 starts) & 1{,}600 & $0.574815156205631$ & $+4.621\times 10^{-3}$ & $+3.3\times 10^{-16}$ \\
+$(6,6)$ & Real (3 starts) & 2{,}304 & $0.574815156205631$ & $+4.621\times 10^{-3}$ & $+3.3\times 10^{-16}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Two qualitative discoveries stand out immediately from Table~\ref{tab:lower-bounds}:
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+  \item Naig and Fenner's $d=1$ construction ($(5+\sqrt{17})/16 \approx 0.570194$) is not optimal even without ancillas: at $d_A = d_B = 1$, both unitary optimization and general-CPTP Choi see-saw SDPs reach $0.5715387515$ ($+0.001345$).
+  \item Adding a single ancilla qubit per player ($d_A = d_B = 2$) produces a sharp jump to $z^*/16 = 0.5748151562056305$ ($+0.003276$ over $d=1$, $+0.004621$ over Naig--Fenner), after which all higher dimensions up to $(6,6)$ ($\dim \Hcal = 2{,}304$) collapse back onto $z^*/16$ with Schmidt rank $2$.
+\end{enumerate}
+
+\subsection{Explicit Closed-Form Half-Integer Gate \texorpdfstring{$U_{\mathrm{exact}}$}{U\_exact} and Exact Eigenvector}
+
+Inspecting the numerical $d=2$ optimum under local gauge alignment revealed that the pulled-back Pauli operator $(U^{01})^T (-i Y_{A_1}) U^{01}$ equals $(-i Y)_{A_1} \otimes \SW_{A_2 E_A}$ and that the optimal gate decomposes cleanly in the Bell basis $\{\ket{\Phi^+}, \ket{\Psi^+}, \ket{\Phi^-}, \ket{\Psi^-}\}$ of $(A_2, E_A)$.
+
+\begin{definition}[Half-Integer Optimal Gate $U_{\mathrm{exact}}$]
+\label{def:U-exact}
+On $\C^2_{A_1} \otimes (\C^2_{A_2} \otimes \C^2_{E_A}) \cong \C^8$, define
+\begin{equation}
+\label{eq:U-exact}
+U_{\mathrm{exact}} \;:=\; I_{A_1} \otimes \big(\ketbra{\Phi^+} + \ketbra{\Psi^+}\big)_{A_2 E_A}
+\;+\; (-iY)_{A_1} \otimes \ketbra{\Phi^-}_{A_2 E_A}
+\;+\; Z_{A_1} \otimes \ketbra{\Psi^-}_{A_2 E_A}.
+\end{equation}
+In the standard computational basis of $A_1 A_2 E_A$, $2 U_{\mathrm{exact}}$ is the exact $8\times 8$ integer matrix
+\begin{equation}
+\label{eq:two-U-exact}
+2 U_{\mathrm{exact}} \;=\;
+\begin{pmatrix}
+ 1 & 0 & 0 &  1 & -1 & 0 & 0 &  1 \\
+ 0 & 2 & 0 &  0 &  0 & 0 & 0 &  0 \\
+ 0 & 0 & 2 &  0 &  0 & 0 & 0 &  0 \\
+ 1 & 0 & 0 &  1 &  1 & 0 & 0 & -1 \\
+ 1 & 0 & 0 & -1 &  1 & 0 & 0 &  1 \\
+ 0 & 0 & 0 &  0 &  0 & 0 & 2 &  0 \\
+ 0 & 0 & 0 &  0 &  0 & 2 & 0 &  0 \\
+-1 & 0 & 0 &  1 &  1 & 0 & 0 &  1
+\end{pmatrix}.
+\end{equation}
+Set $U^{00} = V^{11} = I_8$, $U^{01} = V^{10} = U_{\mathrm{exact}}$, and $U^{10} = V^{01} = \SW_{12}\, U_{\mathrm{exact}}\, \SW_{12}$, where $\SW_{12}$ swaps qubits $1$ and $2$ and acts as the identity on the ancilla qubit.
+\end{definition}
+
+\begin{proof}[Proof of Theorem~\ref{thm:lower}(i)]
+Every branch operator in~\eqref{eq:U-exact} is real orthogonal ($I$, $-iY = \left(\begin{smallmatrix} 0 & -1 \\ 1 & 0 \end{smallmatrix}\right)$, and $Z = \left(\begin{smallmatrix} 1 & 0 \\ 0 & -1 \end{smallmatrix}\right)$) controlled on mutually orthogonal Bell projectors summing to $I_4$, so $U_{\mathrm{exact}}^T U_{\mathrm{exact}} = I_8$ (directly checked in~\eqref{eq:two-U-exact}: each column of $2 U_{\mathrm{exact}}$ has squared norm $4$ and distinct columns are orthogonal). Hence $(U^x)^T U^x = (V^x)^T V^x = I_8$ for all $x \in \{0,1\}^2$.
+
+Let $K := 16 H = 4 \sum_{x\in\{0,1\}^2} S_x^T \Pi_x S_x \in \frac{1}{4}\Z^{256\times 256}$ on $R_1 R_2 A_1 A_2 E_A B_1 B_2 E_B$. By exact rational sign changes of $p(z) = z^3 - 14z^2 + 47z - 26$,
+\begin{align*}
+p(0) &= -26 < 0,\qquad p(1) = 8 > 0,\qquad p(5) = -16 < 0, \\
+p\!\left(\tfrac{9197042499290087}{10^{15}}\right) &< 0,\qquad p\!\left(\tfrac{9197042499290088}{10^{15}}\right) > 0,
+\end{align*}
+the Intermediate Value Theorem proves that $p(z)$ has three distinct real roots with largest root $z^* \in (9.197042499290087, 9.197042499290088)$, and $(z_{\mathrm{lo}} - 5)^2 > 17$ proves $z^*/16 > (5+\sqrt{17})/16$ in pure rational arithmetic.
+
+The $K$-invariant connected component of $\ket{00000000}$ has dimension $114$, and pure-Fraction Gaussian elimination of $K_{\mathrm{comp}} - z I$ over the cubic field $\Q[z]/(p(z))$ yields a unique $1$-dimensional eigenspace spanned by an exact vector $\ket{\psi} \in \Z[z]^{256}$ supported on $106$ computational basis states, taking only the $16$ distinct quadratic integer amplitudes listed in Table~\ref{tab:psi-amps}. Direct pure-Fraction matrix-vector multiplication confirms $(16 H - z I)\ket{\psi} = 0$ across all $256$ rows modulo $p(z)$. Its exact squared norm in $\Q[z]/(p(z))$ is
+\[
+\braket{\psi}{\psi} \;=\; 384 z^2 - 5760 z + 20800 \;=\; 64(6 z^2 - 90 z + 325),
+\]
+which evaluates to $305.9020458\ldots > 305.90 > 0$ via exact rational interval arithmetic on $z^* \in (z_{\mathrm{lo}}, z_{\mathrm{hi}})$. Thus $\ket{\hat\psi} = \ket{\psi}/\|\ket{\psi}\|$ is a valid normalized $256$-dimensional pure quantum state with $\bra{\hat\psi} H \ket{\hat\psi} = z^*/16$.
+
+Moreover, exact $\Q[z]/(p(z))$ evaluation gives the per-challenge winning probabilities:
+\begin{align*}
+p_{00}(z^*) = p_{11}(z^*) &= \frac{867(z^*)^2 - 3499 z^* + 5174}{87952} \approx 0.526756133585860, \\
+p_{01}(z^*) = p_{10}(z^*) &= \frac{-867(z^*)^2 + 14493 z^* - 5174}{87952} \approx 0.622874178825401,
+\end{align*}
+which sum identically to $\frac{1}{4}(p_{00}+p_{01}+p_{10}+p_{11}) = \frac{10994 z^*}{4 \cdot 87952} = \frac{z^*}{16}$. Every step is independently checked in $0.63\,\mathrm{s}$ (from the archived certificate \texttt{cert\_lower\_bound\_d2.json}) and $20.4\,\mathrm{s}$ (solving the $114\times 114$ cubic-field nullspace from scratch) by \texttt{scripts/verify\_lower\_bound.py} using only the Python~3 standard library.
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\caption{Complete spectrum of the $16$ distinct nonzero amplitudes in the unnormalized exact eigenvector $\ket{\psi} \in \Z[z^*]^{256}$ ($106$ nonzero entries total; all $150$ remaining entries are $0$).}
+\label{tab:psi-amps}
+\small
+\begin{tabular}{@{}rc@{\qquad\qquad}rc@{}}
+\toprule
+Multiplicity & Amplitude in $\Z[z^*]$ & Multiplicity & Amplitude in $\Z[z^*]$ \\
+\midrule
+$4$  & $-z^2 + 13z - 34$ & $16$ & $2$ \\
+$8$  & $-z^2 + 12z - 25$ & $2$  & $4$ \\
+$2$  & $2z - 18$         & $16$ & $-z + 9$ \\
+$4$  & $-z^2 + 11z - 16$ & $8$  & $-z + 11$ \\
+$2$  & $2z - 14$         & $4$  & $z^2 - 11z + 18$ \\
+$12$ & $z - 9$           & $4$  & $-2z + 18$ \\
+$8$  & $z - 7$           & $8$  & $z^2 - 12z + 27$ \\
+$4$  & $z - 5$           & $4$  & $z^2 - 13z + 36$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{remark}[Gram-block cap saturation]
+For $U_{\mathrm{exact}}$, all six off-diagonal blocks of the $4$-block Gram matrix saturate Naig and Fenner's cap-matrix operator norms ($\frac{1}{2}, \frac{1}{2}, \frac{1}{4}, \frac{1}{2}, \frac{1}{2}, \frac{1}{2}$), illustrating why scalar cap bounds like~\cite[Cor.~5.1]{NaigFenner2026} cannot distinguish $0.5957$ from $z^*/16$ without tracking higher-order operator correlations.
+\end{remark}
+
+\section{Symmetry-Reduced \texorpdfstring{$10$}{10}-Qubit Matrix-Pauli NPA Hierarchy}
+\label{sec:npa}
+
+\subsection{Why Abstract \texorpdfstring{$8$}{8}-Projector Temperley--Lieb NPA Plateaus}
+
+Before building the full Pauli $*$-algebra hierarchy, we tested an abstract $8$-projector Temperley--Lieb NPA relaxation on the eight Bell projectors $\{E_1, E'_1, F_1, F'_1, E_2, E'_2, F_2, F'_2\}$ enforcing only $P^2 = P$, cross-coordinate and Alice--Bob commutations, and the single-copy Temperley--Lieb relations $P_A P_B P_A = \frac{1}{4} P_A$ on each coordinate. With $V_4$ block-diagonalization, this relaxation quickly beats Naig--Fenner ($0.579883$ at Level~2 in $0.09\,\mathrm{s}$; $0.5779563$ at Level~$2 + P_x G$ in $0.56\,\mathrm{s}$), but \textbf{hard-plateaus at $0.5779563$} at full Level~3 ($291$ basis elements, $4{,}710$ variables, $75.0\,\mathrm{s}$). The obstruction is structural: abstract Temperley--Lieb relations do not enforce that $R_1$ and $R_2$ are $2$-dimensional qubits (which implies additional matrix-polynomial identities in $M_2(\C)$). Moving to the exact $10$-qubit Pauli $*$-algebra $\Ualg$ (Proposition~\ref{prop:zero-loss}) encodes the qubit dimension of $R_1, R_2$ exactly and immediately breaks through the $0.577956$ barrier.
+
+\subsection{Order-\texorpdfstring{$4{,}608$}{4,608} Symmetry Group and \texorpdfstring{$28$}{28}-Block Wedderburn Reduction}
+
+The game operator $\Gop$ in~\eqref{eq:G-pauli} is invariant under the finite group
+\[
+G \;=\; O_1 \times O_2 \times V_4 \times \{\mathrm{id}, \tau_{\mathrm{conj}}\},
+\qquad |G| = 24 \times 24 \times 4 \times 2 = 4{,}608,
+\]
+acting on $\Ualg$ as follows:
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+  \item \textbf{Octahedral Clifford rotations $O_1 \times O_2$ ($|O| = 24$ per coordinate):} Each proper octahedral rotation $o = (\pi, s) \in O \subset SO(3)$ acts as a $*$-automorphism on coordinate $j \in \{1,2\}$ by sending $\sigma_p^{(R_j)} \mapsto s_p \sigma_{\pi(p)}^{(R_j)}$ on the referee qubit and $\tilde\sigma_p^{(q)} \mapsto s_p \tilde\sigma_{\pi(p)}^{(q)}$ on every coordinate-$j$ player qubit $q$, where $\tilde\sigma = (X, -Y, Z)$ preserves $\Phi(R_j, q)$ identically.
+  \item \textbf{Discrete Klein four-group $V_4 = S_2^{\mathrm{copy}} \times \Z_2^{\mathrm{AB}}$ (order $4$):} Swapping coordinates $1 \leftrightarrow 2$ and swapping Alice $\leftrightarrow$ Bob are $*$-automorphisms fixing $\Gop$.
+  \item \textbf{Complex conjugation $\tau_{\mathrm{conj}}$ (order $2$):} The anti-linear $*$-automorphism sending $i \mapsto -i$, $Y_q \mapsto -Y_q$, $X_q \mapsto X_q$, $Z_q \mapsto Z_q$ fixes $\Gop$ and preserves non-commutative sums of squares: $\tau_{\mathrm{conj}}(r^\dagger r) = \tau_{\mathrm{conj}}(r)^\dagger \tau_{\mathrm{conj}}(r)$.
+\end{enumerate}
+
+For any $V_4$-closed basis of player Pauli words $\Wcal_{AB}$, we form the matrix-valued Choi--Pauli NPA basis $M_4(R_1, R_2) \otimes \Wcal_{AB} = \{I, X, Y, Z\}_{R_1} \otimes \{I, X, Y, Z\}_{R_2} \otimes \Wcal_{AB}$ and apply exact three-stage block-diagonalization:
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+  \item \textbf{Stage 1 (Pauli sign-flip charge decomposition):} The normal subgroup $\Z_2^2 \times \Z_2^2 \subset O_1 \times O_2$ grades every word by its coordinate-wise XOR Pauli charge $(c_1, c_2) \in \{I, X, Y, Z\}^2$, splitting the moment matrix into $16$ orthogonal charge blocks. Transitivity of $O_1 \times O_2 \times S_2^{\mathrm{copy}}$ collapses these $16$ blocks to just \textbf{three unique charge sectors}: $(I,I)$ (multiplicity $1$), $(X,I)$ (multiplicity $6$), and $(X,X)$ (multiplicity $9$).
+  \item \textbf{Stage 2 (Real-phased basis):} Multiplying each Pauli word $w$ by $\phi(w) := i^{\#Y(w) \bmod 2}$ makes all $\tau_{\mathrm{conj}}$-invariant moments purely real, eliminating complex doubling on every block.
+  \item \textbf{Stage 3 ($D_4 \times \Z_2$ Wedderburn reduction):} Within each fixed charge sector, the stabilizer inside $O_1 \times O_2 \times V_4$ contains a sparse signed-permutation subgroup $H$: order $16$ ($D_4 \times \Z_2^{\mathrm{AB}}$) on $(I,I)$ and $(X,X)$ yielding $8$ one-dimensional and $2$ two-dimensional irreducible sectors ($10$ blocks each), and order $8$ ($\Z_2^3$) on $(X,I)$ yielding $8$ one-dimensional blocks---a total of \textbf{$28$ real symmetric PSD blocks}.
+\end{itemize}
+
+\begin{remark}[Continuous $SO(3)_1 \times SO(3)_2$ and $S_3 \times S_3$ audits]
+Using the exact $*$-derivation $D_{Z,0}$ generating continuous $SO(3)_1 \times SO(3)_2$ covariance ($X_{R_1} \mapsto Y_{R_1}, Y_{R_1} \mapsto -X_{R_1}$; $X_q \mapsto -Y_q, Y_q \mapsto X_q$), we extracted $57$ (\texttt{L2}), $131$ (\texttt{T1}), and $249$ (\texttt{T2}) additional Weingarten linear equalities beyond $O_1 \times O_2$ invariance; enforcing them left the SDP optima completely unchanged to solver precision (\texttt{L2}: $0.57748819$, \texttt{T1}: $0.57684472$, \texttt{T2}: $0.57610173$). Likewise, full $S_3 \times S_3$ projection shrinks maximum block size (e.g.\ $95 \to 58$ at \texttt{L2}) while preserving identical bounds, whereas sparse $D_4 \times \Z_2$ blocks avoid dense fill-in (requiring $\sim 3\times$ less solver RAM) and yield compact, purely signed-integer-character blocks for exact rational NC-SOS certification.
+\end{remark}
+
+\subsection{Complete Matrix-Pauli Tier Progression}
+
+Starting from the full degree-$2$ player basis \texttt{L2} ($|\Wcal_{AB}| = 367$), we progressively expanded $\Wcal_{AB}$ with targeted $V_4$-symmetric degree-$3$ player monomials, guided by the per-block slack table of Theorem~\ref{thm:audit} (which revealed that the two charge-$(X,I)$ blocks \texttt{c10\_b0} and \texttt{c10\_b4} carried $33.6\%$ of the entire \texttt{T2} gap, motivating the addition of the $432$ same-coordinate $A^2 B / A B^2$ words in \texttt{T3\_P01\_SameCoord}). Table~\ref{tab:npa-progression} records the complete progression.
+
+\begin{table}[htbp]
+\centering
+\caption{Complete NPA upper-bound progression for $\QCG$. All Matrix-Pauli tiers use the $28$-block $D_4 \times \Z_2$ reduction (except where $S_3$ is indicated). The bottom three rows are conditional/facial diagnostics.}
+\label{tab:npa-progression}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrc@{}}
+\toprule
+Formulation / Tier & $|\Wcal_{AB}|$ & Vars & Max Blk & SDP Bound & Gap to $z^*/16$ & Zero-Float Cert \\
+\midrule
+Naig--Fenner Cap $N_2$~\cite{NaigFenner2026} & --- & --- & $4$ & $0.5956955546$ & $+0.02088040$ & Baseline \\
+8-Proj TL Level~2 ($V_4$) & 55 & 211 & 16 & $0.5798825915$ & $+0.00506744$ & --- \\
+8-Proj TL Level~2+$P_x G$ & 103 & 649 & 28 & $0.5779563308$ & $+0.00314117$ & --- \\
+8-Proj TL Level~3 ($V_4$) & 291 & 4{,}710 & 75 & $0.5779564003$ & $+0.00314124$ & --- \\
+\midrule
+Matrix-Pauli \texttt{L1} & 25 & 14 & 9 & $0.6764095376$ & $+0.10159438$ & --- \\
+Matrix-Pauli \texttt{L1+AB} & 187 & 155 & 51 & $0.5822766618$ & $+0.00746151$ & --- \\
+Matrix-Pauli \texttt{L2} (full) & 367 & 436 & 95 & $0.5774881695$ & $+0.00267301$ & $\le 0.5775340082$ \\
+Matrix-Pauli \texttt{L2+T1} & 583 & 786 & 135 & $0.5768447309$ & $+0.00202957$ & --- \\
+Matrix-Pauli \texttt{L2+T2} & 799 & 1{,}242 & 175 & $0.5761017247$ & $+0.00128657$ & $\le 0.5761137369$ \\
+\texttt{T2 + Deg4(Chain+Loop)} & 1{,}204 & 3{,}210 & 147 ($S_3$) & $0.5760566095$ & $+0.00124145$ & --- \\
+\texttt{T3-Single} (\texttt{T2}+all $A^3,B^3$) & 1{,}663 & 6{,}627 & 335 & $0.5759237957$ & $+0.00110864$ & --- \\
+\texttt{T2 + SameCoord}($A^2 B, AB^2$) & 1{,}231 & 3{,}718 & 170 ($S_3$) & $0.5758585798$ & $+0.00104342$ & --- \\
+\texttt{T3-P01} (\texttt{T2}+$P_{01}/P_{10}\cdot q$) & 1{,}555 & 4{,}324 & 335 & $0.5757812732$ & $+0.00096612$ & --- \\
+\textbf{\texttt{T3\_P01\_SameCoord}} & \textbf{1{,}879} & \textbf{7{,}499} & \textbf{407} & \textbf{$0.5755577296$} & \textbf{$+0.00074257$} & \textbf{$\le 0.5756228696$} \\
+\midrule
+\emph{Diag: \texttt{L2} + $([E_1,E'_1]=0)$} & 367 & 436 & 95 & \emph{$0.5748287001$} & \emph{$+0.00001354$} & \emph{Bell-commuting} \\
+\emph{Diag: \texttt{T1} + $([E_1,E'_1]=0)$} & 583 & 786 & 135 & \emph{$0.5748163969$} & \emph{$+0.00000124$} & \emph{Bell-commuting} \\
+\emph{Diag: Facial-Reduced \texttt{L2}} & 367 & 436 & --- & \emph{$0.5748151562$} & \emph{$-7.8\times 10^{-15}$} & \emph{Exact on face} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Zero-Float Exact Rational NC-SOS Certification}
+\label{sec:cert}
+
+Floating-point SDP solvers (such as SCS) cannot by themselves establish rigorous mathematical upper bounds. To obtain $100\%$ zero-float unconditional proofs of Theorem~\ref{thm:upper}, we convert interior-shifted dual solutions into exact rational certificates and verify every algebraic step from scratch in pure Python~3 standard-library arithmetic (\texttt{scripts/verify\_nc\_sos.py}, zero NumPy/SciPy/CVXPY/SymPy imports).
+
+\subsection{Exact Gershgorin--Cholesky Positive-Definiteness Proof}
+
+For each of the $28$ Wedderburn blocks $b$ (of size $m_b \le 407$), let $Z_b \in \Q^{m_b \times m_b}$ be a symmetric rational dual matrix. Rather than computing exact rational $LDL^T$ pivots (whose bit-lengths grow rapidly for $m_b = 407$), we certify strict positive definiteness via an exact rational \emph{Gershgorin--Cholesky certificate}: we provide an integer upper-triangular matrix $\widetilde{R}_b \in \Z^{m_b \times m_b}$ and positive integer denominator $d_b \in \Z_{>0}$ (representing $R_b = d_b^{-1} \widetilde{R}_b$), and verify in exact $\Q$-arithmetic that the remainder matrix
+\[
+E_b \;:=\; Z_b - R_b^T R_b
+\]
+is strictly diagonally dominant:
+\begin{equation}
+\label{eq:gershgorin}
+(E_b)_{ii} \;>\; \sum_{j \neq i} \lvert (E_b)_{ij} \rvert \qquad \text{for every } i \in \{1,\dots, m_b\}.
+\end{equation}
+By Gershgorin's circle theorem, $E_b \succ 0$, hence $Z_b = R_b^T R_b + E_b \succ 0$ unconditionally. This avoids all rational inversions and verifies all $28$ blocks of \texttt{T2} in $0.84\,\mathrm{s}$ (minimum margin $1.497\times 10^{-9}$) and all $28$ blocks of \texttt{T3\_P01\_SameCoord} in $6.32\,\mathrm{s}$ (minimum margin $9.284\times 10^{-10}$).
+
+\subsection{Exact Sequential Reynolds Averaging and Unitary-Word SOS Remainder}
+
+Each block $b$ specifies a subgroup $H_b \le G$ ($|H_b| \in \{8, 16\}$), a signed character $\chi_b \colon H_b \to \{\pm 1\}$, and orbit-representative Pauli words $\{u_{b,i}\}_{i=1}^{m_b}$ with real-phased basis elements $b(u) = \phi(u) u$. Forming the explicit symmetry-projected basis elements $v_{b,i} := \sum_{g\in H_b} \chi_b(g) g(b(u_{b,i})) \in \Ualg$, each strictly positive definite matrix $Z_b \succ 0$ defines an explicit sum of squares $S_b := \frac{1}{|H_b|} \sum_{i,j} (Z_b)_{ij} v_{b,i}^\dagger v_{b,j} \in \mathrm{SOS}(\Ualg)$. By character orthogonality of $H_b \le G$, the Reynolds average $\mathcal{R}_G := \frac{1}{|G|} \sum_{g\in G} g$ satisfies
+\[
+\mathcal{R}_G(S_b) \;=\; \mathcal{R}_G\!\left(\sum_{i,j=1}^{m_b} (Z_b)_{ij} \sum_{g\in H_b} \chi_b(g)\, b(u_{b,i})^\dagger g\big(b(u_{b,j})\big)\right) \;\in\; \mathrm{SOS}(\Ualg),
+\]
+because every element of $O_1 \times O_2 \times V_4$ is a $*$-automorphism and $\tau_{\mathrm{conj}}$ is an anti-linear $*$-automorphism preserving $\mathrm{SOS}(\Ualg)$. Our standalone verifier explicitly expands the inner sum $S := \sum_{b=1}^{28} S_b^{\mathrm{red}}$ in exact Gaussian rationals $\Q(i)$ modulo the exact relations of $\Ualg$, and then applies exact sequential Reynolds averaging $O_1 \ (24) \to O_2 \ (24) \to V_4 \ (4) \to \{\mathrm{id}, \tau_{\mathrm{conj}}\}\ (2)$.
+
+\begin{lemma}[Exact Hermitian Unitary-Word SOS Absorption]
+\label{lem:unitary-sos}
+Let $E = \sum_{w \neq \mathbf{1}} c_w w \in \Ualg$ be a finite Hermitian linear combination of non-identity Pauli words in $\Ualg$ (i.e., $c_{w^\dagger} = \overline{c_w}$ for every word $w$, writing $c_w = a_w + i b_w$ with $a_w, b_w \in \Q$). Because every Pauli word $w \in \Ualg$ is unitary ($w^\dagger w = \mathbf{1}$), letting $R_{\ell_1} := \sum_{w \neq \mathbf{1}} (|a_w| + |b_w|) \in \Q_{\ge 0}$ yields the exact algebraic identity in $\Ualg$:
+\begin{align}
+R_{\ell_1}\mathbf{1} - E \;=\; \sum_{w \neq \mathbf{1}} \Big[
+&\tfrac{|a_w|}{2}\big(\mathbf{1} - \sgn(a_w) w\big)^\dagger \big(\mathbf{1} - \sgn(a_w) w\big) \nonumber \\
+&+ \tfrac{|b_w|}{2}\big(\mathbf{1} - i\sgn(b_w) w\big)^\dagger \big(\mathbf{1} - i\sgn(b_w) w\big)
+\Big] \in \mathrm{SOS}(\Ualg).
+\label{eq:unitary-sos}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+Since $w^\dagger w = \mathbf{1}$, expanding the first square gives $2\mathbf{1} - \sgn(a_w)(w + w^\dagger)$, so multiplying by $|a_w|/2$ yields $|a_w|\mathbf{1} - \frac{a_w}{2}(w + w^\dagger)$. Expanding the second square gives $(\mathbf{1} + i\sgn(b_w) w^\dagger)(\mathbf{1} - i\sgn(b_w) w) = 2\mathbf{1} - i\sgn(b_w)(w - w^\dagger)$, so multiplying by $|b_w|/2$ yields $|b_w|\mathbf{1} - \frac{i b_w}{2}(w - w^\dagger)$. Summing over all $w \neq \mathbf{1}$ and invoking Hermiticity ($a_{w^\dagger} = a_w$, $b_{w^\dagger} = -b_w$) collapses $\sum_{w\neq\mathbf{1}} \big[\frac{a_w}{2}(w+w^\dagger) + \frac{i b_w}{2}(w-w^\dagger)\big] = \sum_{w\neq\mathbf{1}} (a_w + i b_w) w = E$, proving~\eqref{eq:unitary-sos} identically.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:upper}]
+For \texttt{cert\_nc\_sos\_T2.json.gz} ($1.4\,\mathrm{MB}$ compressed, $28$ blocks, $\max m_b = 175$), the standalone pure-stdlib verifier confirms~\eqref{eq:gershgorin} on all $28$ blocks ($0.84\,\mathrm{s}$), expands $108{,}597$ charge-$(0,0)$ Pauli words, applies exact sequential Reynolds averaging to $61$ surviving words, and verifies that $\mathcal{R}_G(S) - (\lambda_{\mathrm{cert}}^{(T2)}\mathbf{1} - \Gop) = 0$ identically ($0$ residual words, total runtime $111.9\,\mathrm{s}$).
+
+For \texttt{cert\_nc\_sos\_T3\_P01\_SameCoord.json.gz} ($3.9\,\mathrm{MB}$ compressed, $28$ blocks, $\max m_b = 407$), the same pure-stdlib verifier confirms~\eqref{eq:gershgorin} on all $28$ blocks ($6.32\,\mathrm{s}$), expands $598{,}524$ charge-$(0,0)$ Pauli words, applies exact sequential Reynolds averaging, verifies exact Hermiticity $E_{w^\dagger} = \overline{E_w}$ on every one of the $1{,}279{,}065$ non-identity words of $E := \mathcal{R}_G(S) + \Gop - \lambda_0 \mathbf{1}$ ($\lambda_0 = \frac{5755757881}{10^{10}}$), computes the exact rational sum $R_{\ell_1} = 4.70815\times 10^{-5}$, and verifies
+\[
+\lambda_0 + R_{\ell_1} \;\le\; \frac{719528587}{1250000000} \;=\; 0.5756228696
+\]
+identically (total runtime $681.0\,\mathrm{s}$). By Lemma~\ref{lem:unitary-sos} and Proposition~\ref{prop:zero-loss}, $\lambda_{\mathrm{cert}}\mathbf{1} - \Gop = \mathcal{R}_G(S) + (R_{\ell_1}\mathbf{1} - E) + (\lambda_{\mathrm{cert}} - \lambda_0 - R_{\ell_1})\mathbf{1} \in \mathrm{SOS}(\Ualg)$, certifying both~\eqref{eq:ub-t2} and~\eqref{eq:ub-t3} unconditionally.
+\end{proof}
+
+\section{Adversarial Audit, Emergent Bell Commutation, and Structural Diagnosis}
+\label{sec:structure}
+
+\subsection{Adversarial Cross-Check and \texorpdfstring{$28$}{28}-Block Complementary Slackness}
+
+To rule out any gauge, sign, or normalization mismatch between the lower-bound verifier and the Pauli $*$-algebra upper-bound verifier, \texttt{scripts/audit\_complementary\_slackness.py} executes two independent checks:
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+  \item \textbf{Textbook Eq.~(3) equivalence:} On five independent Haar-random complex unitary strategies ($U^x, V^x \in U(4)$), it evaluates the verbatim game operator dict built by \texttt{verify\_nc\_sos.py} against $\frac{1}{4}\sum_x S_x^\dagger \Pi_x S_x$, confirming $\max \|H_{\mathrm{textbook}} - H_{\mathrm{Pauli}}\| = 9.37\times 10^{-16} < 10^{-15}$.
+  \item \textbf{Direct $28$-block evaluation of $d=2$ on \texttt{T2}:} Averaging the exact $d=2$ strategy $(U_{\mathrm{exact}}, \ket{\psi})$ over $O_1 \times O_2 \times V_4$ yields $28$ empirical moment blocks $M_b^*$ whose minimum eigenvalue across all $28$ blocks is $-9.94\times 10^{-14}$ ($100\%$ PSD feasible) and whose exact dual pairing satisfies
+  \[
+  \sum_{b=1}^{28} \Tr(Z_b M_b^*) \;=\; 0.001298580671525 \;=\; \lambda_{\mathrm{cert}}^{(T2)} - \frac{z^*}{16},
+  \qquad |\Delta| \le 4.7\times 10^{-16}.
+  \]
+\end{enumerate}
+The largest individual block slacks at \texttt{T2} reside in \texttt{c10\_b0} ($0.00023657$, $18.2\%$ of the gap, size $175$, rank $54$, nullity $121$) and \texttt{c10\_b4} ($0.00019947$, $15.4\%$ of the gap, size $170$, rank $48$, nullity $122$), followed by \texttt{c11\_1d\_b2} ($0.00008878$) and \texttt{c00\_1d\_b2} ($0.00008565$). Targeting those two charge-$(X,I)$ sectors with same-coordinate $A^2 B / AB^2$ monomials produced the jump from \texttt{T3-P01} ($0.575781$) down to \texttt{T3\_P01\_SameCoord} ($0.575558$).
+
+\subsection{Proof of Emergent Bell Commutation and Collapse to \texorpdfstring{$z^*/16$}{z*/16}}
+
+Why does the $d=2$ optimum $U_{\mathrm{exact}}$ beat $d=1$ so decisively, and what algebraic identity separates it from the unconstrained NPA relaxation?
+
+\begin{proof}[Proof of Theorem~\ref{thm:bell-comm}(i)]
+Write $U_{\mathrm{exact}} = \sum_{k=1}^3 P_k \otimes Q_k$ on $A_1 \otimes (A_2 E_A)$, where $P_1 = I$, $P_2 = -iY$, $P_3 = Z$, and $Q_1 = \ketbra{\Phi^+} + \ketbra{\Psi^+}$, $Q_2 = \ketbra{\Phi^-}$, $Q_3 = \ketbra{\Psi^-}$ are mutually orthogonal projectors on $A_2 E_A$ summing to $I_4$. Conjugating $E_1 = \ketbra{\Phi^+}_{R_1 A_1} \otimes I_{A_2 E_A}$ by $I_{R_1} \otimes U_{\mathrm{exact}}$ gives
+\[
+E'_1 \;=\; (I_{R_1} \otimes U_{\mathrm{exact}})^\dagger E_1 (I_{R_1} \otimes U_{\mathrm{exact}})
+\;=\; \sum_{k=1}^3 \Big((I_{R_1} \otimes P_k^\dagger)\ketbra{\Phi^+}_{R_1 A_1}(I_{R_1} \otimes P_k)\Big) \otimes Q_k,
+\]
+because $Q_j Q_k = \delta_{jk} Q_k$. Using $(I \otimes (-iY)^\dagger)\ket{\Phi^+} = \ket{\Psi^-}$ and $(I \otimes Z)\ket{\Phi^+} = \ket{\Phi^-}$, we obtain the exact orthogonal Bell-basis decomposition
+\begin{equation}
+\label{eq:E1p-decomp}
+E'_1 \;=\; \ketbra{\Phi^+}_{R_1 A_1} \otimes Q_1
+\;+\; \ketbra{\Psi^-}_{R_1 A_1} \otimes Q_2
+\;+\; \ketbra{\Phi^-}_{R_1 A_1} \otimes Q_3.
+\end{equation}
+Because $\ket{\Phi^+}, \ket{\Phi^-}, \ket{\Psi^-}$ are pairwise orthogonal on $R_1 A_1$, every cross term vanishes and
+\[
+E_1 E'_1 \;=\; E'_1 E_1 \;=\; \ketbra{\Phi^+}_{R_1 A_1} \otimes \big(\ketbra{\Phi^+} + \ketbra{\Psi^+}\big)_{A_2 E_A},
+\]
+whence $[E_1, E'_1] = 0$ identically. By copy-swap and Alice--Bob symmetry, $[E_2, E'_2] = [F_1, F'_1] = [F_2, F'_2] = 0$ as well. Notice that both challenge-independent strategies ($E'_1 = E_1$) and Naig--Fenner's strategy $G = (-iY)\otimes\ketbra{0} + I\otimes\ketbra{1}$ likewise satisfy $[E_1, E'_1] = 0$ by the same mechanism, whereas the numerically optimal $d=1$ strategy has $\|[E_1, E'_1]\|_F \approx 0.8185 \neq 0$.
+\end{proof}
+
+As summarized in Table~\ref{tab:npa-progression}, adding the single emergent commutation constraint $\langle \lvert [E_1, E'_1] \rvert^2 \rangle = 0$ (which vanishes identically on $U_{\mathrm{exact}}$, whereas the unconstrained \texttt{L2} optimum has $\langle \lvert [E_1, E'_1] \rvert^2 \rangle = 0.0468$) immediately collapses the Matrix-Pauli SDP:
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+  \item \texttt{Matrix-Pauli L2} drops from $0.577488$ to $0.57482870$ ($+1.35\times 10^{-5}$ above $z^*/16$);
+  \item \texttt{Matrix-Pauli T1} drops from $0.576845$ to $\mathbf{0.57481640}$ ($+1.24\times 10^{-6}$ above $z^*/16$ at SCS tolerance $10^{-6}$).
+\end{itemize}
+Together with the facial-reduction check on \texttt{L2} ($0.574815156206$, diff $-7.8\times 10^{-15}$) and our higher-ancilla stress tests through $(d_A, d_B) = (6,6)$, this motivates the following conjecture and exact closure roadmap.
+
+\begin{conjecture}[Exact Unrestricted Value and Bell-Commuting Reduction]
+\label{conj:exact}
+The unrestricted two-copy quantum cloning game satisfies
+\[
+\omega^*(\QCG) \;=\; \omega^*_{\mathrm{comm\text{-}Bell}}(\QCG) \;=\; \frac{z^*}{16} \;=\; 0.57481515620563046789\ldots,
+\]
+where $z^*$ is the largest real root of $z^3 - 14 z^2 + 47 z - 26 = 0$.
+\end{conjecture}
+
+\subsection{Wild-Algebra Obstruction to Closing the Final \texorpdfstring{$0.00074$}{0.00074} via Generic NPA}
+
+Audit~3 of \texttt{scripts/audit\_complementary\_slackness.py} verifies that for $U_{\mathrm{exact}}$, Alice's four single-qubit Pauli algebras $\{a_1, a_2, a'_1, a'_2\}$ generate the entire $64$-dimensional complex matrix algebra $M_8(\C)$ (trivial commutant, irreducible). Abstractly, the player algebra generated by commuting $(a_1, a_2) \cong M_4(\C)$ together with two free copies of $M_2(\C)$ is the unital free product $\mathcal{A} = M_4(\C) * M_2(\C) * M_2(\C)$, which is \emph{wild} (non-Type-I): unlike two-projection / two-qubit algebras governed by Jordan's lemma, $\mathcal{A}$ admits irreducible finite-dimensional representations of arbitrarily large dimension. Consequently, finite-level unrestricted NPA relaxations cannot invoke a low-dimensional Jordan block collapse; they must instead suppress non-commuting $(E_1, E'_1)$ purely through higher-degree positivity constraints, explaining the gradual decay $0.57749 \to 0.57684 \to 0.57610 \to 0.57586 \to 0.57578 \to 0.57556$. Closing the final $0.00074$ gap to settle Conjecture~\ref{conj:exact} will therefore most naturally come from an analytic reduction showing that an optimal unrestricted strategy may be taken Bell-commuting ($\omega^* = \omega^*_{\mathrm{comm\text{-}Bell}}$), after which our \texttt{T1} Matrix-Pauli SDP already closes the problem to $z^*/16$.
+
+\section{Reproducibility, Verification Artifacts, and Disclosure}
+\label{sec:repro}
+
+All exact certificates and zero-dependency verifiers are archived in the companion repository \url{https://github.com/xccElephant/two-copy-cloning-game-bounds}:
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+  \item \texttt{certificates/cert\_lower\_bound\_d2.json} ($7.0\,\mathrm{KB}$): exact $2 U_{\mathrm{exact}}$, minimal polynomial, $106$ nonzero $\Z[z^*]$ amplitudes of $\ket{\psi}$, exact norm, and per-challenge rational polynomials. Verified in $0.63\,\mathrm{s}$ (or $20.4\,\mathrm{s}$ solving from scratch) by \texttt{scripts/verify\_lower\_bound.py} (Python~3 stdlib only, zero floats).
+  \item \texttt{certificates/cert\_nc\_sos\_T2.json.gz} ($1.4\,\mathrm{MB}$): $28$-block exact rational Gershgorin--Cholesky NC-SOS certificate for the upper bound $\omega^* \le \frac{14402843421928886609}{25000000000000000000} \approx 0.5761137369$ with $0$ residual words. Verified in $111.9\,\mathrm{s}$ (PSD check $0.84\,\mathrm{s}$) by \texttt{scripts/verify\_nc\_sos.py} (Python~3 stdlib only, zero floats).
+  \item \texttt{certificates/cert\_nc\_sos\_T3\_P01\_SameCoord.json.gz} ($3.9\,\mathrm{MB}$): $28$-block exact rational Gershgorin--Cholesky and Hermitian unitary-word NC-SOS certificate for $\omega^* \le \frac{719528587}{1250000000} = 0.5756228696$. Verified in $681.0\,\mathrm{s}$ (PSD check $6.32\,\mathrm{s}$) by \texttt{scripts/verify\_nc\_sos.py} (Python~3 stdlib only, zero floats).
+  \item \texttt{scripts/audit\_complementary\_slackness.py}: self-contained Python + NumPy audit confirming operator equivalence to textbook Eq.~(3) ($<10^{-15}$), PSD feasibility and complementary slackness across all $28$ \texttt{T2} blocks ($< 5\times 10^{-16}$), and $\dim_\C \langle a_1,a_2,a'_1,a'_2\rangle = 64/64$.
+\end{itemize}
+
+\paragraph{AI-assistance disclosure.}
+AI-assisted coding and mathematical reasoning tools assisted with numerical optimization, SDP symmetry engineering, rational certificate extraction, and manuscript preparation under the direction and review of the author. No mathematical claim rests on any AI system: every bound in Theorems~\ref{thm:lower} and~\ref{thm:upper} is certified by deterministic, zero-dependency, zero-float pure-Python exact algebraic and rational verifiers checked continuously via GitHub Actions, and Theorem~\ref{thm:bell-comm}(i) has a self-contained analytic proof above.
+
+\begin{thebibliography}{9}
+
+\bibitem{NaigFenner2026}
+E.~C. Naig and S.~A. Fenner,
+\emph{Quantum cloning games with multiple copies},
+arXiv:2608.00930 [quant-ph], August 2026.
+
+\bibitem{BroadbentLord2020}
+A.~Broadbent and S.~Lord,
+\emph{Uncloneable quantum encryption via oracles},
+in \emph{15th Conference on the Theory of Quantum Computation, Communication and Cryptography (TQC 2020)}, LIPIcs 158, pp.~4:1--4:22, 2020. arXiv:1903.00130.
+
+\bibitem{Tomamichel2013}
+M.~Tomamichel, S.~Fehr, J.~Kaniewski, and S.~Wehner,
+\emph{A monogamy-of-entanglement game with applications to device-independent quantum cryptography},
+New Journal of Physics \textbf{15} (2013), 103002. arXiv:1210.4359.
+
+\bibitem{NPA2008}
+M.~Navascu\'es, S.~Pironio, and A.~Ac\'{\i}n,
+\emph{A convergent hierarchy of semidefinite programs characterizing the set of quantum correlations},
+New Journal of Physics \textbf{10} (2008), 073013. arXiv:0803.4290.
+
+\bibitem{PNA2010}
+S.~Pironio, M.~Navascu\'es, and A.~Ac\'{\i}n,
+\emph{Convergent relaxations of polynomial optimization problems with noncommuting variables},
+SIAM Journal on Optimization \textbf{20}(5) (2010), 2157--2180. arXiv:0903.4368.
+
+\bibitem{QIQCOP}
+QIQCOP Zoo,
+\emph{Exact two-copy value of the unrestricted two-player quantum cloning game},
+Problem \texttt{op\_f92f25883c32f923}, \url{https://qiqc-op.com/problem/op_f92f25883c32f923/}.
+
+\end{thebibliography}
+
+\end{document}

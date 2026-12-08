@@ -1,0 +1,57 @@
+{
+  "title": "Tight Zero-Float Rational Bounds and Emergent Bell Commutation for the Unrestricted Two-Copy Quantum Cloning Game",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "publication_date": "2026-12-09",
+  "creators": [
+    {
+      "name": "Xiang, Chucheng",
+      "orcid": "0009-0000-3310-5528"
+    }
+  ],
+  "description": "Preprint, zero-float exact algebraic/rational certificates, and zero-dependency pure Python 3 standard-library verifiers for the unrestricted two-player, two-copy quantum cloning game QCG_2^{x2} (Naig and Fenner, arXiv:2608.00930). While the exact unrestricted value remains open, this work strictly sharpens both endpoints in 100% zero-float exact arithmetic: z*/16 = 0.5748151562056305... <= omega*(QCG_2^{x2}) <= 719528587/1250000000 = 0.5756228696, where z* is the largest real root of z^3 - 14z^2 + 47z - 26 = 0. This narrows Naig-Fenner's interval [(5+sqrt(17))/16, (11+sqrt(65))/32] (width 0.02550145) to width 0.00080771 — a 31.6x reduction eliminating 96.83% of the open gap (numerical SDP upper bound 0.57555773, gap 0.00074257, 34.3x narrower). Contributions include: (1) strict ancilla-entanglement separation (d=1 at 0.571539 vs d=2 at z*/16) realized by an explicit half-integer real orthogonal gate U_exact (2*U_exact in Z^{8x8}) with an exact 256-dimensional eigenvector in Q(z*) having 16 distinct small-integer quadratic amplitudes; (2) a zero-loss 10-qubit Matrix-Pauli Choi NPA hierarchy with order-4,608 symmetry and 28-block D_4 x Z_2 Wedderburn reduction yielding two independently verified exact rational Gershgorin-Cholesky NC-SOS certificates (T2 <= 0.5761137369 with zero residual words, and T3_P01_SameCoord <= 719528587/1250000000 via exact Hermitian unitary-word SOS absorption); (3) an independent complementary-slackness audit to machine epsilon (< 5e-16); and (4) an analytic proof of emergent Bell-projector commutation [E_1, E'_1] = 0 for U_exact, its collapse of Matrix-Pauli T1 to z*/16 within solver tolerance (+1.24e-6), and a structural wild-algebra diagnosis of M_4(C) * M_2(C) * M_2(C).",
+  "keywords": [
+    "quantum cloning game",
+    "monogamy of entanglement",
+    "non-commutative sum of squares",
+    "NPA hierarchy",
+    "Wedderburn reduction",
+    "exact rational certificates",
+    "semidefinite programming",
+    "quantum information"
+  ],
+  "subjects": [
+    {
+      "term": "Quantum Physics (quant-ph)",
+      "identifier": "https://arxiv.org/list/quant-ph/recent",
+      "scheme": "url"
+    },
+    {
+      "term": "MSC 81P45: Quantum information, communication, networks",
+      "identifier": "https://zbmath.org/classification/?q=81P45",
+      "scheme": "url"
+    },
+    {
+      "term": "MSC 81P40: Quantum coherence, entanglement, quantum correlations",
+      "identifier": "https://zbmath.org/classification/?q=81P40",
+      "scheme": "url"
+    },
+    {
+      "term": "MSC 90C22: Semidefinite programming",
+      "identifier": "https://zbmath.org/classification/?q=90C22",
+      "scheme": "url"
+    }
+  ],
+  "license": "MIT",
+  "access_right": "open",
+  "language": "eng",
+  "version": "1.0.0",
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/xccElephant/two-copy-cloning-game-bounds",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    }
+  ],
+  "notes": "AI-assisted coding and mathematical reasoning tools assisted with numerical optimization, SDP symmetry engineering, rational certificate extraction, and manuscript preparation under human direction and review; all mathematical bounds rest exclusively on complete analytic proofs and deterministic, zero-dependency, zero-float pure-Python exact verifiers."
+}

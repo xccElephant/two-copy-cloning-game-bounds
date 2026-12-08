@@ -1,0 +1,61 @@
+name: Verify Exact Zero-Float Bounds and Complementary-Slackness Audit
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  verify-lower-and-t2:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Verify SHA-256 checksums
+        run: shasum -a 256 -c SHA256SUMS.txt
+
+      - name: Verify exact d=2 lower bound z*/16 from scratch (stdlib only, ~20s)
+        run: PYTHONDONTWRITEBYTECODE=1 python3 scripts/verify_lower_bound.py --solve-from-scratch
+
+      - name: Verify exact rational T2 NC-SOS upper bound <= 0.5761137369 (stdlib only, ~112s)
+        run: PYTHONDONTWRITEBYTECODE=1 python3 scripts/verify_nc_sos.py certificates/cert_nc_sos_T2.json.gz
+
+  verify-t3-tightest:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Verify SHA-256 checksums
+        run: shasum -a 256 -c SHA256SUMS.txt
+
+      - name: Verify exact rational T3_P01_SameCoord NC-SOS upper bound <= 719528587/1250000000 (stdlib only, ~681s)
+        run: PYTHONDONTWRITEBYTECODE=1 python3 scripts/verify_nc_sos.py certificates/cert_nc_sos_T3_P01_SameCoord.json.gz
+
+  audit-complementary-slackness:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install NumPy
+        run: python3 -m pip install --quiet numpy
+
+      - name: Run operator equivalence, 28-block complementary-slackness, and algebra irreducibility audit
+        run: PYTHONDONTWRITEBYTECODE=1 python3 scripts/audit_complementary_slackness.py
