@@ -1,8 +1,9 @@
 # Tight Zero-Float Rational Bounds and Emergent Bell Commutation for the Unrestricted Two-Copy Quantum Cloning Game
 
 **Author:** Chucheng Xiang (`xcc2020@mail.ustc.edu.cn`, ORCID: [`0009-0000-3310-5528`](https://orcid.org/0009-0000-3310-5528))  
-**Preprint:** [`paper/paper.pdf`](paper/paper.pdf) ([LaTeX source](paper/paper.tex))  
-**Repository:** `https://github.com/xccElephant/two-copy-cloning-game-bounds` *(Zenodo DataCite DOI, aiXiv, and Hexagon links to be added upon release)*
+**Preprint:** [`paper/paper.pdf`](paper/paper.pdf) ([LaTeX source](paper/paper.tex)) · [`aiXiv:2612.03141`](https://aixiv.online/abs/2612.03141)  
+**Zenodo DOI:** [`10.5281/zenodo.25004547`](https://doi.org/10.5281/zenodo.25004547) (Concept DOI: [`10.5281/zenodo.25004546`](https://doi.org/10.5281/zenodo.25004546), [Record `25004547`](https://zenodo.org/records/25004547))  
+**Repository:** `https://github.com/xccElephant/two-copy-cloning-game-bounds`
 
 ---
 
@@ -103,7 +104,8 @@ See [`CITATION.cff`](CITATION.cff) or cite:
   year         = {2026},
   month        = dec,
   howpublished = {\url{https://github.com/xccElephant/two-copy-cloning-game-bounds}},
-  note         = {Preprint and zero-float rational verification bundle, v1.0.0}
+  doi          = {10.5281/zenodo.25004547},
+  note         = {Preprint and zero-float rational verification bundle, v1.0.0; aiXiv:2612.03141}
 }
 ```
 

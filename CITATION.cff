@@ -4,6 +4,17 @@ type: software
 title: "Tight Zero-Float Rational Bounds and Emergent Bell Commutation for the Unrestricted Two-Copy Quantum Cloning Game"
 version: 1.0.0
 date-released: 2026-12-09
+doi: "10.5281/zenodo.25004547"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25004547"
+    description: "Zenodo v1.0.0 Version DOI"
+  - type: doi
+    value: "10.5281/zenodo.25004546"
+    description: "Zenodo Concept DOI (all versions)"
+  - type: url
+    value: "https://aixiv.online/abs/2612.03141"
+    description: "aiXiv:2612.03141 preprint"
 license: MIT
 repository-code: "https://github.com/xccElephant/two-copy-cloning-game-bounds"
 authors:
