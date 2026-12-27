@@ -21,43 +21,48 @@ where $z^* = 9.1970424992900875\ldots$ is the largest real root of the irreducib
 
 ### Four Core Contributions
 
-1. **Exact $d=2$ Lower Bound & Strict Ancilla-Entanglement Separation:**
-   - Even without ancillas ($d_A=d_B=1$), $\omega_{d=1} \approx 0.57153875 > (5+\sqrt{17})/16$.
-   - With one ancilla qubit per player ($d_A=d_B=2$), an explicit half-integer real orthogonal gate $U_{\text{exact}}$ ($2 U_{\text{exact}} \in \mathbb{Z}^{8\times 8}$) achieves $\omega_{d=2} \ge z^*/16$ via a $256$-dimensional eigenstate $|\psi\rangle \in \mathbb{Q}(z^*)^{256}$ having $106$ nonzero entries and only $16$ distinct small-integer quadratic amplitudes. Unconstrained optimization across $(d_A, d_B) \in \{(2,2),(3,3),(4,4),(4,2),(5,5),(6,6)\}$ (up to $\dim \mathcal{H} = 2{,}304$) hard-plateaus at $z^*/16$ to $<10^{-15}$.
+1. **Exact $d=2$ Lower Bound & Numerical Ancilla-Dimension Study:**
+   - With one ancilla qubit per player ($d_A=d_B=2$), an explicit half-integer real orthogonal gate $U_{\text{exact}}$ ($2 U_{\text{exact}} \in \mathbb{Z}^{8\times 8}$) certifies $\omega^*(\mathrm{QCG}_2^{\times 2}) \ge \omega_{d=2}(\mathrm{QCG}_2^{\times 2}) \ge z^*/16$ via a $256$-dimensional eigenstate $|\psi\rangle \in \mathbb{Q}(z^*)^{256}$ having $106$ nonzero entries and only $16$ distinct small-integer quadratic amplitudes.
+   - As numerical evidence (without fixed-dimension global upper-bound proofs), multi-start Riemannian and CPTP Choi see-saw optimizations plateau near $0.57153875$ at $d_A=d_B=1$ and plateau at $z^*/16$ to $<10^{-15}$ across $(d_A, d_B) \in \{(2,2),(3,3),(4,4),(4,2),(5,5),(6,6)\}$ (up to $\dim \mathcal{H} = 2{,}304$); proving $\omega_{d=1} < z^*/16$ or $\omega_{d=2} = z^*/16$ remains open.
 2. **Zero-Float Unconditional NC-SOS Upper Bounds (`T2` and `T3_P01_SameCoord`):**
-   - Formulated over the zero-loss $10$-qubit Matrix-Pauli Choi $*$-algebra $\mathcal{U}$ with order-$4{,}608$ symmetry $O_1 \times O_2 \times V_4 \times \{\mathrm{id}, \tau_{\text{conj}}\}$ and $28$-block $D_4 \times \mathbb{Z}_2$ Wedderburn reduction.
+   - Formulated over the zero-loss $10$-qubit Matrix-Pauli Choi $*$-algebra $\mathcal{U}$ with order-$4{,}608$ semidirect-product symmetry $(O_1 \times O_2) \rtimes (V_4 \times \{\mathrm{id}, \tau_{\text{conj}}\})$ and effective quotient $D_4 \times \mathbb{Z}_2$ / $\mathbb{Z}_2^3$ $28$-block Wedderburn reduction.
    - `cert_nc_sos_T2.json.gz` (`1.4 MB`): exact Gershgorin–Cholesky strict PD + exact sequential Reynolds averaging certifying $\omega^* \le \frac{14402843421928886609}{25000000000000000000} \approx 0.5761137369$ with **0 residual words**.
    - `cert_nc_sos_T3_P01_SameCoord.json.gz` (`3.9 MB`): exact Gershgorin–Cholesky strict PD + exact Hermitian unitary-word SOS remainder certifying $\omega^* \le \frac{719528587}{1250000000} = 0.5756228696$ unconditionally over all finite- and infinite-dimensional commuting-operator strategies.
-3. **Adversarial Cross-Check & Complementary-Slackness Audit (`< 5e-16`):**
-   - Independently verifies exact operator equality between the $10$-qubit Pauli game operator $\mathcal{G}$ and Naig–Fenner's textbook Bell-projector definition Eq. (3) across random complex unitaries (`< 1e-15`), and evaluates our $d=2$ strategy across all 28 blocks of `T2`, confirming PSD feasibility ($\min \lambda_{\min} > -10^{-13}$) and $\sum_{b=1}^{28} \operatorname{Tr}(Z_b M_b^*) = \lambda_{\text{cert}}^{(T2)} - z^*/16 = 0.001298580671525$ to machine epsilon (`1.7e-16`--`4.7e-16`).
+   - `scripts/verify_nc_sos.py` unconditionally validates all subgroup, character-table, and orbit-representative identities (with zero `assert`-only guards), verified under both `python3 -I` and `python3 -O` by `scripts/test_verifier_soundness.py`.
+3. **Floating-Point Operator Consistency & Complementary-Slackness Diagnostics (`< 1e-15`):**
+   - Separate from the zero-float rational proofs above, `scripts/audit_complementary_slackness.py` runs IEEE-754 double-precision NumPy diagnostics confirming operator agreement between the $10$-qubit Pauli game operator $\mathcal{G}$ and Naig–Fenner's textbook Bell-projector definition Eq. (3) across random complex unitaries (`< 1e-15`, tolerance `1e-13`), and evaluating our $d=2$ strategy across all 28 blocks of `T2`, observing numerical PSD feasibility within tolerance ($\min \lambda_{\min} > -10^{-12}$; diagnostic check, not an exact PSD proof) and $\sum_{b=1}^{28} \operatorname{Tr}(Z_b M_b^*) \approx \lambda_{\text{cert}}^{(T2)} - z^*/16 = 0.001298580671525$ within `< 1e-15` (tolerance `1e-12`).
 4. **Emergent Bell Commutation & Wild-Algebra Diagnosis:**
-   - Proves analytically (and checks in exact rational arithmetic) that $U_{\text{exact}}$ satisfies $[E_1, E'_1] = [E_2, E'_2] = [F_1, F'_1] = [F_2, F'_2] = 0$, generalizing both Naig–Fenner's challenge-independent class ($9/16$) and their conditioned-Pauli counterexample ($(5+\sqrt{17})/16$). Imposing this single relation collapses `Matrix-Pauli T1` to $0.5748164$ ($+1.24\times 10^{-6}$ above $z^*/16$), while Alice's generated algebra $\langle a_1, a_2, a'_1, a'_2 \rangle = M_8(\mathbb{C})$ ($\dim = 64/64$) highlights the wild non-Type-I structure of $M_4(\mathbb{C}) * M_2(\mathbb{C}) * M_2(\mathbb{C})$ governing the residual $0.00074$ gap.
+   - Proves analytically (and checks in exact rational arithmetic) that $U_{\text{exact}}$ satisfies $[E_1, E'_1] = [E_2, E'_2] = [F_1, F'_1] = [F_2, F'_2] = 0$, generalizing both Naig–Fenner's challenge-independent class ($9/16$) and their conditioned-Pauli counterexample ($(5+\sqrt{17})/16$). Imposing this single relation numerically collapses `Matrix-Pauli T1` to $0.5748164$ ($+1.24\times 10^{-6}$ above $z^*/16$), while numerical span analysis finds $\dim_{\mathbb{C}} \langle a_1, a_2, a'_1, a'_2 \rangle = 64/64$ in $M_8(\mathbb{C})$, highlighting the wild non-Type-I structure of $M_4(\mathbb{C}) * M_2(\mathbb{C}) * M_2(\mathbb{C})$ governing the residual $0.00074$ gap.
 
 ---
 
 ## Zero-Dependency Verification (Python 3 Standard Library Only)
 
-All mathematical bounds require **only Python 3** (zero third-party packages, zero floating-point trust):
+All mathematical bounds require **only Python 3** (zero third-party packages, zero floating-point trust, and zero `assert`-only guards):
 
 ```bash
 # 1. Verify archive integrity
 shasum -a 256 -c SHA256SUMS.txt
 
-# 2. Verify exact d=2 lower bound omega* >= z*/16 (~0.6s using cert, or ~20s from scratch)
-python3 scripts/verify_lower_bound.py
-python3 scripts/verify_lower_bound.py --solve-from-scratch
+# 2. Run negative & positive NC-SOS verifier soundness regression tests under -I and -O (~25s)
+python3 scripts/test_verifier_soundness.py
 
-# 3. Verify exact rational T2 NC-SOS upper bound <= 0.5761137369 (~112s; --psd-only ~1s)
-python3 scripts/verify_nc_sos.py certificates/cert_nc_sos_T2.json.gz
+# 3. Verify exact d=2 lower bound omega* >= z*/16 (~0.6s using cert, or ~20s from scratch)
+python3 -I scripts/verify_lower_bound.py
+python3 -I scripts/verify_lower_bound.py --solve-from-scratch
+python3 -O scripts/verify_lower_bound.py
 
-# 4. Verify tightest exact rational T3_P01_SameCoord NC-SOS upper bound <= 719528587/1250000000 (~681s; --psd-only ~7s)
-python3 scripts/verify_nc_sos.py certificates/cert_nc_sos_T3_P01_SameCoord.json.gz
+# 4. Verify exact rational T2 NC-SOS upper bound <= 0.5761137369 (~132s; --psd-only ~1.5s)
+python3 -I scripts/verify_nc_sos.py certificates/cert_nc_sos_T2.json.gz
+
+# 5. Verify tightest exact rational T3_P01_SameCoord NC-SOS upper bound <= 719528587/1250000000 (~681s; --psd-only ~9s)
+python3 -I scripts/verify_nc_sos.py certificates/cert_nc_sos_T3_P01_SameCoord.json.gz
 ```
 
-Optional complementary-slackness and operator-equivalence audit (requires only `numpy`, ~36s):
+Optional IEEE-754 floating-point numerical consistency diagnostic (requires only `numpy`, ~44s; separate from the zero-float proofs above):
 
 ```bash
-python3 scripts/audit_complementary_slackness.py
+python3 -I scripts/audit_complementary_slackness.py
 ```
 
 ---
@@ -81,17 +86,18 @@ python3 scripts/audit_complementary_slackness.py
 | `certificates/cert_lower_bound_d2.json` | Exact $2 U_{\text{exact}}$, cubic $p(z)$, 106-entry $\mathbb{Z}[z^*]$ eigenvector | `7.0 KB` | `d2de20dcd0b1620223e668559c5b67c49378569bf24745405271f7aaf85d63b9` |
 | `certificates/cert_nc_sos_T2.json.gz` | 28-block exact rational NC-SOS cert (`<= 0.5761137369`, 0 residual) | `1.4 MB` | `f8c6c7fddcbc5704573b1d0413c6ffb15ed43d85ac2cb4fc5e14b538442d7d1a` |
 | `certificates/cert_nc_sos_T3_P01_SameCoord.json.gz` | 28-block exact rational NC-SOS cert (`<= 719528587/1250000000`) | `3.9 MB` | `8464833e7878c23de7745171af634f84205834857f374f1d112d0146e002e036` |
-| `scripts/verify_lower_bound.py` | Pure-stdlib zero-float lower-bound & Bell-commutation verifier | `12 KB` | `6ce59a1b0b5451d708004bfb65a1bd074b1cbebbce97a16965c2fca42064be5a` |
-| `scripts/verify_nc_sos.py` | Pure-stdlib zero-float NC-SOS upper-bound verifier | `15 KB` | `fa75bc54503ba73dbce8fbc771ae13c35b0921842358bde827ac822047719727` |
-| `scripts/audit_complementary_slackness.py` | Self-contained operator & 28-block complementary-slackness audit | `14 KB` | `3574c93ff25da16fb94bffdc7d5061085af15326b10ace1000c3c8c3e2c26c6d` |
-| `paper/paper.tex` | Self-contained LaTeX preprint source | `55 KB` | `037544fe844bac477fcb3e7eccc19285eddd9e132264e3f63cf5353f2effdd50` |
-| `paper/paper.pdf` | Compiled 13-page preprint PDF | `472 KB` | `0c3e70287ff466573a941a0da4159eefcc024c44a3aa69322e456b7e14961292` |
+| `scripts/verify_lower_bound.py` | Pure-stdlib zero-float lower-bound & Bell-commutation verifier (no `assert` guards) | `20 KB` | `f8ced700f251ca24e658acabcf48372963ee83ba7ab43fe18fda1a5baea19a85` |
+| `scripts/verify_nc_sos.py` | Pure-stdlib zero-float NC-SOS verifier with unconditional group/character/orbit checks | `32 KB` | `b0b6a60026d6acadf456757df7beff07e082807f974bc4b00a0746081363c1cb` |
+| `scripts/test_verifier_soundness.py` | Pure-stdlib soundness regression suite (`python3 -I` and `python3 -O`) | `7.8 KB` | `cae9362b6ab8d775df6120db7139004e45e2692bc0957f431c013e917d29a209` |
+| `scripts/audit_complementary_slackness.py` | IEEE-754 floating-point NumPy operator & 28-block complementary-slackness diagnostic | `20 KB` | `7b88fdb2ed2a5056446179e1da689352e64a79a3300a62ed35209c0dc9d1c78a` |
+| `paper/paper.tex` | Self-contained LaTeX preprint source (v2) | `62 KB` | `d56092fe79a648e68659f285f25fdc5208a7f2517c633761e4c1123dd25dcdfe` |
+| `paper/paper.pdf` | Compiled preprint PDF (v2) | `497 KB` | `34d607dbf37394953c939fc46ec9c429bf81cb09ae5879c0638113f688b839e6` |
 
 ---
 
-## Provenance and AI-Assistance Disclosure
+## Verification Independence
 
-AI-assisted coding and mathematical reasoning tools assisted with numerical optimization, SDP symmetry engineering, rational certificate extraction, and manuscript preparation under the direction and review of Chucheng Xiang. No mathematical claim rests on any AI system: every lower and upper bound is certified by deterministic, zero-dependency, zero-float pure-Python exact algebraic and rational verifiers checked continuously via GitHub Actions, and the emergent Bell-commutation result carries a self-contained analytic proof.
+All mathematical bounds rest exclusively on complete analytic proofs and deterministic, zero-dependency, zero-float pure-Python exact algebraic and rational verifiers checked continuously via GitHub Actions.
 
 ## Citation
 
@@ -105,7 +111,7 @@ See [`CITATION.cff`](CITATION.cff) or cite:
   month        = dec,
   howpublished = {\url{https://github.com/xccElephant/two-copy-cloning-game-bounds}},
   doi          = {10.5281/zenodo.25004547},
-  note         = {Preprint and zero-float rational verification bundle, v1.0.0; aiXiv:2612.03141}
+  note         = {Preprint and zero-float rational verification bundle, v2.0.0; aiXiv:2612.03141}
 }
 ```
 

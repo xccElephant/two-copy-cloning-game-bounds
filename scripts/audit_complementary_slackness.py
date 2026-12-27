@@ -1,27 +1,43 @@
 #!/usr/bin/env python3
 """
-Self-Contained Adversarial Cross-Check & Complementary-Slackness Audit for QCG_2^{x2}.
+Self-Contained Floating-Point Operator Consistency & Complementary-Slackness Diagnostic for QCG_2^{x2}.
 
-Requires only Python 3 standard library + NumPy. Independently verifies:
-  1. Exact operator equivalence between the 10-qubit Pauli game operator G_op
+Requires only Python 3 standard library + NumPy. This script performs IEEE-754 double-precision
+floating-point consistency diagnostics (separate from the 100% zero-float exact rational proofs
+in `verify_lower_bound.py` and `verify_nc_sos.py`):
+  1. Numerical operator consistency between the 10-qubit Pauli game operator G_op
      (constructed in `verify_nc_sos.py`) and Naig & Fenner's textbook Bell-projector
-     definition Eq. (3) across 5 random complex unitary strategies (< 1e-13).
-  2. Direct evaluation of our exact d=2 strategy (U_exact, |psi>) on all 28 Wedderburn
-     blocks of `certificates/cert_nc_sos_T2.json.gz` via exact O_1 x O_2 x V_4 averaging:
-       - Verifies M_b^* >= 0 on all 28 blocks (min_eig > -1e-12),
-       - Verifies the exact complementary-slackness identity
-             sum_b Tr(Z_b M_b^*) == lambda_cert^{(T2)} - z*/16
-         to machine epsilon (~1.7e-16),
-       - Prints per-block rank, nullity, minimum eigenvalue, and slack contribution.
-  3. Exact dimension of Alice's generated subalgebra <a_1, a_2, a'_1, a'_2> inside M_8(C)
-     for U_exact (confirms full dim 64/64 irreducibility).
+     definition Eq. (3) across 5 random complex unitary strategies (||diff|| < 1e-13).
+  2. Numerical evaluation of our exact d=2 strategy (U_exact, |psi>) on all 28 Wedderburn
+     blocks of `certificates/cert_nc_sos_T2.json.gz` via O_1 x O_2 x V_4 averaging:
+       - Checks numerical PSD feasibility on all 28 blocks (min_eig > -1e-12; floating-point
+         eigenvalue diagnostic, not a rigorous PSD proof),
+       - Checks numerical complementary-slackness agreement
+             sum_b Tr(Z_b M_b^*) ~= lambda_cert^{(T2)} - z*/16
+         within tolerance < 1e-12 (observed ~1e-17 to ~5e-16 depending on summation order),
+       - Prints per-block numerical rank, nullity, minimum eigenvalue, and slack contribution.
+  3. Numerical dimension of Alice's generated subalgebra <a_1, a_2, a'_1, a'_2> inside M_8(C)
+     for U_exact (confirms numerical span dim 64/64 at least-squares tolerance 1e-10).
 """
 
 import argparse
+import sys
 import time
 from fractions import Fraction
 from pathlib import Path
 import numpy as np
+
+_SCRIPT_DIR = str(Path(__file__).resolve().parent)
+if _SCRIPT_DIR not in sys.path:
+    sys.path.insert(0, _SCRIPT_DIR)
+
+class DiagnosticError(RuntimeError):
+    """Unconditional error raised when a floating-point diagnostic exceeds its tolerance."""
+
+
+def require(cond, msg):
+    if not cond:
+        raise DiagnosticError(msg)
 
 from verify_nc_sos import (
     R1, A1, A1P, B1, B1P, R2, A2, A2P, B2, B2P,
@@ -217,7 +233,7 @@ def build_d2_exact_ops_and_psi():
 
 
 def audit_game_operator_equivalence():
-    print("=== AUDIT 1: Exact Equivalence of Pauli G vs Textbook Eq. (3) on Random Complex Strategies ===")
+    print("=== DIAGNOSTIC 1: Floating-Point Consistency of Pauli G vs Textbook Eq. (3) on Random Complex Strategies ===")
     G_pauli_dict = build_exact_game_operator()
     rng = np.random.default_rng(2026)
 
@@ -300,13 +316,13 @@ def audit_game_operator_equivalence():
 
         max_err = max(max_err, float(np.linalg.norm(H_textbook - H_pauli)))
     print(f"  Max ||H_textbook(Eq.3) - H_pauli(standalone)|| over 5 random complex strategies = {max_err:.2e}")
-    assert max_err < 1e-13
-    print("  [PASS] Exact operator identity verified with zero gauge or normalization discrepancy!\n")
+    require(max_err < 1e-13, f"Operator discrepancy {max_err:.3e} >= 1e-13")
+    print("  [PASS] Floating-point operator consistency check passed (within tolerance 1e-13).\n")
 
 
 def audit_d2_on_T2_certificate(cert_path):
     t0 = time.time()
-    print(f"=== AUDIT 2: Direct Evaluation of Exact d=2 Strategy on All 28 Blocks of {cert_path.name} ===")
+    print(f"=== DIAGNOSTIC 2: Floating-Point Evaluation of d=2 Strategy on All 28 Blocks of {cert_path.name} ===")
     ops, G, psi, _, _ = build_d2_exact_ops_and_psi()
     print(f"  d=2 exact <psi|G|psi> = {float(np.real(np.vdot(psi, G @ psi))):.16f} (z*/16 = {TARGET_EXACT:.16f})")
 
@@ -369,7 +385,7 @@ def audit_d2_on_T2_certificate(cert_path):
                     if fac != 0:
                         c = c_mul(c_mul(ui_dag_ph, g_ph), ph_m)
                         c_cplx = complex(float(c[0]), float(c[1])) * fac * sgn
-                        assert abs(c_cplx.imag) < 1e-11
+                        require(abs(c_cplx.imag) < 1e-11, f"Non-negligible imaginary part {c_cplx.imag:.3e}")
                         terms.append((float(c_cplx.real), rep))
                         needed_reps.add(rep)
                 if terms:
@@ -382,7 +398,7 @@ def audit_d2_on_T2_certificate(cert_path):
         if perm not in seen_perms:
             seen_perms.add(perm)
             oct_cosets.append((perm, signs))
-    assert len(oct_cosets) == 6
+    require(len(oct_cosets) == 6, f"Expected 6 octahedral cosets, got {len(oct_cosets)}")
 
     def avg_o1_o2_full(rep):
         tot = 0j
@@ -411,15 +427,15 @@ def audit_d2_on_T2_certificate(cert_path):
         return tot / 36.0
 
     for rep in list(needed_reps)[:15]:
-        assert abs(avg_o1_o2_full(rep) - avg_o1_o2_fast(rep)) < 1e-13
-    print(f"  Verified 36-coset average == exact 576-element O_1 x O_2 average across {len(needed_reps)} reps.")
+        require(abs(avg_o1_o2_full(rep) - avg_o1_o2_fast(rep)) < 1e-13, "36-coset vs 576-element average mismatch")
+    print(f"  Verified 36-coset average ~= 576-element O_1 x O_2 average (< 1e-13) across {len(needed_reps)} reps.")
 
     rep_vals = {}
     for rep in needed_reps:
         avg = avg_o1_o2_fast(rep)
         nY = sum(1 for _, p in rep if p == 2)
         val = (-1j * avg) if (nY % 2 == 1) else avg
-        assert abs(val.imag) < 1e-11
+        require(abs(val.imag) < 1e-11, f"Non-negligible imaginary part in rep_val: {val.imag:.3e}")
         rep_vals[rep] = float(val.real)
 
     total_inner = 0.0
@@ -450,17 +466,17 @@ def audit_d2_on_T2_certificate(cert_path):
     expected_gap = lam_cert - TARGET_EXACT
     diff = abs(total_inner - expected_gap)
     print("  " + "-" * 72)
-    print(f"  min_eig(M_b^*) across ALL 28 blocks = {min_eig_all:+.3e}  (100% PSD feasible)")
+    print(f"  min_eig(M_b^*) across ALL 28 blocks = {min_eig_all:+.3e}  (numerically PSD within tol -1e-12; float diagnostic)")
     print(f"  sum_b Tr(Z_b M_b^*)                 = {total_inner:.15f}")
     print(f"  lam_cert - z*/16                    = {expected_gap:.15f}")
-    print(f"  |DISCREPANCY|                       = {diff:.3e}")
-    assert min_eig_all > -1e-12
-    assert diff < 1e-12
-    print(f"  [PASS] Exact complementary-slackness identity verified ({time.time() - t0:.2f}s)!\n")
+    print(f"  |DISCREPANCY|                       = {diff:.3e}  (tol 1e-12)")
+    require(min_eig_all > -1e-12, f"Floating-point min_eig {min_eig_all:.3e} <= -1e-12")
+    require(diff < 1e-12, f"Complementary-slackness discrepancy {diff:.3e} >= 1e-12")
+    print(f"  [PASS] Floating-point complementary-slackness consistency diagnostic passed ({time.time() - t0:.2f}s).\n")
 
 
 def inspect_player_algebra_d2():
-    print("=== AUDIT 3: Irreducibility of Alice's Subalgebra <a_1, a_2, a'_1, a'_2> in M_8(C) ===")
+    print("=== DIAGNOSTIC 3: Numerical Dimension of Alice's Subalgebra <a_1, a_2, a'_1, a'_2> in M_8(C) ===")
     I2 = np.eye(2, dtype=complex)
     X = np.array([[0, 1], [1, 0]], dtype=complex)
     Z = np.array([[1, 0], [0, -1]], dtype=complex)
@@ -497,17 +513,21 @@ def inspect_player_algebra_d2():
                 if len(basis) == 64:
                     break
         idx += 1
-    assert len(basis) == 64
-    print(f"  dim_C <a_1, a_2, a'_1, a'_2> inside M_8(C) = {len(basis)} / 64 [PASS: irreducible M_8(C)]")
+    require(len(basis) == 64, f"Expected numerical span dimension 64, got {len(basis)}")
+    print(f"  dim_C <a_1, a_2, a'_1, a'_2> inside M_8(C) = {len(basis)} / 64 [PASS: full numerical span at tol 1e-10]")
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Adversarial operator & complementary-slackness audit for QCG_2^{x2}.")
+    parser = argparse.ArgumentParser(description="Floating-point operator & complementary-slackness diagnostic for QCG_2^{x2}.")
     parser.add_argument("--cert", type=Path, default=DEFAULT_T2_CERT, help="Path to T2 NC-SOS certificate (.json or .json.gz).")
     args = parser.parse_args()
-    audit_game_operator_equivalence()
-    audit_d2_on_T2_certificate(args.cert)
-    inspect_player_algebra_d2()
+    try:
+        audit_game_operator_equivalence()
+        audit_d2_on_T2_certificate(args.cert)
+        inspect_player_algebra_d2()
+    except DiagnosticError as exc:
+        print(f"[FAIL] {exc}", file=sys.stderr)
+        sys.exit(1)
 
 
 if __name__ == "__main__":

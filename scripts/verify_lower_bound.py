@@ -35,10 +35,21 @@ Checks performed from first principles:
 
 import argparse
 import json
+import sys
 import time
 from fractions import Fraction
 from math import lcm
 from pathlib import Path
+
+
+class VerificationError(ValueError):
+    """Unconditional error raised when any exact algebraic check fails."""
+
+
+def require(cond, msg):
+    if not cond:
+        raise VerificationError(msg)
+
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_CERT = REPO_ROOT / "certificates" / "cert_lower_bound_d2.json"
@@ -149,7 +160,7 @@ def qz_inv(a):
                 fac = M[r][col]
                 M[r] = [M[r][c] - fac * M[col][c] for c in range(4)]
     res = (M[0][3], M[1][3], M[2][3])
-    assert qz_mul(a, res) == QZ_ONE
+    require(qz_mul(a, res) == QZ_ONE, "Q[z]/(p(z)) inverse verification failed")
     return res
 
 
@@ -210,7 +221,7 @@ def solve_eigenvector_from_scratch(K):
     for u in comp:
         for v in range(256):
             if v not in comp_set:
-                assert K[u][v] == 0
+                require(K[u][v] == 0, f"Component not K-invariant at ({u}, {v})")
 
     m = len(comp)
     A = []
@@ -248,14 +259,14 @@ def solve_eigenvector_from_scratch(K):
         row_idx += 1
 
     free_cols = [c for c in range(m) if c not in piv_cols]
-    assert len(free_cols) == 1, f"Expected 1D eigenspace, got {len(free_cols)}"
+    require(len(free_cols) == 1, f"Expected 1D eigenspace, got {len(free_cols)}")
     fc = free_cols[0]
     vec = [QZ_ZERO] * m
     vec[fc] = QZ_ONE
     for r, pc in enumerate(piv_cols):
         vec[pc] = qz_neg(A[r][fc])
 
-    assert vec[0] != QZ_ZERO
+    require(vec[0] != QZ_ZERO, "Leading eigenvector entry is zero")
     v0_inv = qz_inv(vec[0])
     vec = [qz_mul(x, v0_inv) for x in vec]
 
@@ -314,14 +325,14 @@ def main():
     # Check 1: Exact rational IVT root isolation for p(z) = z^3 - 14 z^2 + 47 z - 26
     z_lo = Fraction(9197042499290087, 10**15)
     z_hi = Fraction(9197042499290088, 10**15)
-    assert eval_cubic(Fraction(0)) < 0
-    assert eval_cubic(Fraction(1)) > 0   # root 1 in (0, 1)
-    assert eval_cubic(Fraction(5)) < 0   # root 2 in (1, 5)
-    assert eval_cubic(z_lo) < 0
-    assert eval_cubic(z_hi) > 0          # largest root z* in (z_lo, z_hi)
+    require(eval_cubic(Fraction(0)) < 0, "p(0) < 0 failed")
+    require(eval_cubic(Fraction(1)) > 0, "p(1) > 0 failed")   # root 1 in (0, 1)
+    require(eval_cubic(Fraction(5)) < 0, "p(5) < 0 failed")   # root 2 in (1, 5)
+    require(eval_cubic(z_lo) < 0, "p(z_lo) < 0 failed")
+    require(eval_cubic(z_hi) > 0, "p(z_hi) > 0 failed")       # largest root z* in (z_lo, z_hi)
     # Exact algebraic separation above Naig-Fenner's (5 + sqrt(17))/16:
     # z_lo > 5 + sqrt(17) <=> (z_lo - 5)^2 > 17 (with z_lo > 5)
-    assert z_lo > 5 and (z_lo - 5) ** 2 > 17
+    require(z_lo > 5 and (z_lo - 5) ** 2 > 17, "z_lo > 5 + sqrt(17) failed")
     print("[CHECK 1] Exact rational IVT root isolation for z^3 - 14z^2 + 47z - 26 = 0: PASS.")
     print(f"          z* in ({float(z_lo):.15f}, {float(z_hi):.15f}), z*/16 > (5+sqrt(17))/16 proved exactly.")
 
@@ -339,8 +350,8 @@ def main():
     U = {"00": I8, "01": U_ex, "10": U_sw, "11": I8}
     V = {"00": I8, "01": U_sw, "10": U_ex, "11": I8}
     for x in ("00", "01", "10", "11"):
-        assert mat_mul(mat_T(U[x]), U[x]) == I8, f"U[{x}] not orthogonal"
-        assert mat_mul(mat_T(V[x]), V[x]) == I8, f"V[{x}] not orthogonal"
+        require(mat_mul(mat_T(U[x]), U[x]) == I8, f"U[{x}] not orthogonal")
+        require(mat_mul(mat_T(V[x]), V[x]) == I8, f"V[{x}] not orthogonal")
     print("[CHECK 2] Exact orthogonality (U^x)^T U^x = (V^x)^T V^x = I_8 for all x in {0,1}^2: PASS.")
 
     # Check 3: Exact emergent Bell-commutation check [E_1, E'_1] = [E_2, E'_2] = [F_1, F'_1] = [F_2, F'_2] = 0
@@ -348,18 +359,18 @@ def main():
     E1_16 = make_single_bell_projector_16(0, 1)
     S01_16 = kron(I2, U_ex)
     E1p_16 = mat_mul(mat_mul(mat_T(S01_16), E1_16), S01_16)
-    assert mat_mul(E1_16, E1p_16) == mat_mul(E1p_16, E1_16), "[E1, E1p] != 0"
+    require(mat_mul(E1_16, E1p_16) == mat_mul(E1p_16, E1_16), "[E1, E1p] != 0")
     E2_16 = make_single_bell_projector_16(0, 2)
     S10_16 = kron(I2, U_sw)
     E2p_16 = mat_mul(mat_mul(mat_T(S10_16), E2_16), S10_16)
-    assert mat_mul(E2_16, E2p_16) == mat_mul(E2p_16, E2_16), "[E2, E2p] != 0"
+    require(mat_mul(E2_16, E2p_16) == mat_mul(E2p_16, E2_16), "[E2, E2p] != 0")
     print("[CHECK 3] Exact emergent Bell commutation [E_1, E'_1] = [E_2, E'_2] = [F_1, F'_1] = [F_2, F'_2] = 0: PASS.")
 
     # Check 4: Exact 256x256 Bell projectors and game operator K = 16 * H
     Pi = {x: make_Pi(x) for x in ("00", "01", "10", "11")}
     for x, P in Pi.items():
-        assert P == mat_T(P), f"Pi[{x}] not symmetric"
-        assert mat_mul(P, P) == P, f"Pi[{x}] not idempotent"
+        require(P == mat_T(P), f"Pi[{x}] not symmetric")
+        require(mat_mul(P, P) == P, f"Pi[{x}] not idempotent")
 
     I4 = eye(4)
     Px_ops = {}
@@ -372,7 +383,7 @@ def main():
             for j in range(256):
                 H[i][j] += Px[i][j] * Fraction(1, 4)
     K = [[H[i][j] * 16 for j in range(256)] for i in range(256)]
-    assert K == mat_T(K)
+    require(K == mat_T(K), "K is not symmetric")
     print("[CHECK 4] Exact 256x256 Bell projectors Pi_x and symmetric K = 16*H verified: PASS.")
 
     # Check 5: Load or derive |psi> in Q[z]/(z^3 - 14 z^2 + 47 z - 26)^256
@@ -385,16 +396,16 @@ def main():
         )
         if args.cert.exists() and not args.write_cert:
             cert_data = json.loads(args.cert.read_text())
-            assert cert_data["two_U_exact"] == U_EXACT_DOUBLE
+            require(cert_data["two_U_exact"] == U_EXACT_DOUBLE, "Certificate U_exact mismatch")
             cert_psi = [(0, 0, 0)] * 256
             for k_str, triple in cert_data["eigenvector_qz_nonzero"].items():
                 cert_psi[int(k_str)] = tuple(int(v) for v in triple)
-            assert cert_psi == psi_int, "Derived eigenvector does not match archived certificate!"
+            require(cert_psi == psi_int, "Derived eigenvector does not match archived certificate!")
             print("[MATCH]   From-scratch pure-Fraction eigenvector matches archived certificate identically.")
     else:
         cert_data = json.loads(args.cert.read_text())
-        assert cert_data["two_U_exact"] == U_EXACT_DOUBLE, "Certificate U_exact mismatch"
-        assert cert_data["minimal_polynomial_descending"] == [1, -14, 47, -26]
+        require(cert_data["two_U_exact"] == U_EXACT_DOUBLE, "Certificate U_exact mismatch")
+        require(cert_data["minimal_polynomial_descending"] == [1, -14, 47, -26], "Certificate minimal polynomial mismatch")
         psi_int = [(0, 0, 0)] * 256
         for k_str, triple in cert_data["eigenvector_qz_nonzero"].items():
             psi_int[int(k_str)] = tuple(int(v) for v in triple)
@@ -412,7 +423,7 @@ def main():
                 acc = qz_add(acc, (pj[0] * Ki[j], pj[1] * Ki[j], pj[2] * Ki[j]))
         pi_frac = (Fraction(psi_int[i][0]), Fraction(psi_int[i][1]), Fraction(psi_int[i][2]))
         rhs = qz_mul(QZ_Z, pi_frac)
-        assert acc == rhs, f"Exact eigenvector mismatch at row {i}: {acc} != {rhs}"
+        require(acc == rhs, f"Exact eigenvector mismatch at row {i}: {acc} != {rhs}")
 
     # Check 7: Exact squared norm <psi|psi> > 0 via exact rational interval arithmetic
     norm_sq = QZ_ZERO
@@ -423,8 +434,8 @@ def main():
 
     c0, c1, c2 = norm_sq
     norm_lb = c0 + c1 * (z_lo if c1 >= 0 else z_hi) + c2 * (z_lo**2 if c2 >= 0 else z_hi**2)
-    assert norm_lb > 0, f"Certified norm lower bound not positive: {norm_lb}"
-    assert norm_sq == (Fraction(20800), Fraction(-5760), Fraction(384))
+    require(norm_lb > 0, f"Certified norm lower bound not positive: {norm_lb}")
+    require(norm_sq == (Fraction(20800), Fraction(-5760), Fraction(384)), f"Unexpected norm_sq: {norm_sq}")
 
     # Check 8: Exact per-challenge winning probabilities p_x(z) = <psi|S_x^T Pi_x S_x|psi>/<psi|psi>
     norm_inv = qz_inv(norm_sq)
@@ -448,9 +459,9 @@ def main():
         challenge_probs[x] = px_qz
         avg_prob = qz_add(avg_prob, qz_mul_frac(px_qz, Fraction(1, 4)))
 
-    assert challenge_probs["00"] == challenge_probs["11"]
-    assert challenge_probs["01"] == challenge_probs["10"]
-    assert avg_prob == (Fraction(0), Fraction(1, 16), Fraction(0))
+    require(challenge_probs["00"] == challenge_probs["11"], "p_00 != p_11")
+    require(challenge_probs["01"] == challenge_probs["10"], "p_01 != p_10")
+    require(avg_prob == (Fraction(0), Fraction(1, 16), Fraction(0)), f"Average probability {avg_prob} != z/16")
 
     if args.write_cert:
         args.cert.parent.mkdir(parents=True, exist_ok=True)
@@ -467,4 +478,8 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except VerificationError as exc:
+        print(f"[FAIL] {exc}", file=sys.stderr)
+        sys.exit(1)

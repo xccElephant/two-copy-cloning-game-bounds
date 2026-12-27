@@ -2,8 +2,8 @@ cff-version: 1.2.0
 message: "If you use these exact algebraic/rational certificates, zero-float verifiers, or complementary-slackness audit scripts, please cite this work as below."
 type: software
 title: "Tight Zero-Float Rational Bounds and Emergent Bell Commutation for the Unrestricted Two-Copy Quantum Cloning Game"
-version: 1.0.0
-date-released: 2026-12-09
+version: 2.0.0
+date-released: 2026-12-27
 doi: "10.5281/zenodo.25004547"
 identifiers:
   - type: doi
